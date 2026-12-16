@@ -1,15 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Bell, ChevronDown, LogOut, Menu, Search, X } from 'lucide-react'
+import { Bell, ChevronDown, LogOut, Menu, Mic, Search, X } from 'lucide-react'
 import clsx from 'clsx'
 import { logout } from '../api/client'
 import { timeAgo } from '../lib/format'
 import { CommandPalette } from './CommandPalette'
 import { Logo } from './Logo'
-import { NAV } from './nav'
+import { NAV_GROUPS } from './nav'
 import { useSession } from './session'
 import { useToast } from './toast'
+import { useVoice } from './voice'
 
 function useOutside(ref: React.RefObject<HTMLElement>, close: () => void) {
   useEffect(() => {
@@ -22,26 +23,30 @@ function useOutside(ref: React.RefObject<HTMLElement>, close: () => void) {
 function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <nav aria-label="Main" className="flex h-full flex-col gap-1 p-4">
-      <div className="mb-6 flex items-center gap-3 px-2">
+      <div className="mb-4 flex items-center gap-3 px-2">
         <Logo className="h-9 w-9" />
         <div>
           <div className="text-[15px] font-semibold tracking-tight">MirrorFish <span className="text-coral">AI</span></div>
           <div className="text-[10px] uppercase tracking-[.18em] text-fg-mute">Buying intelligence</div>
         </div>
       </div>
-      {NAV.map((n) => (
-        <NavLink key={n.to} to={n.to} end={n.to === '/'} onClick={onNavigate}
-          className={({ isActive }) => clsx('group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition',
-            isActive ? 'bg-gradient-to-r from-coral/15 to-transparent text-fg' : 'text-fg-dim hover:bg-white/[.04] hover:text-fg')}>
-          {({ isActive }) => (<>
-            {isActive && <motion.span layoutId="nav-active" className="absolute left-0 top-2 h-[calc(100%-1rem)] w-[3px] rounded-full bg-coral" />}
-            <n.icon className={clsx('h-[18px] w-[18px]', isActive ? 'text-coral' : 'text-fg-mute group-hover:text-fg-dim')} aria-hidden />
-            {n.label}
-          </>)}
-        </NavLink>
-      ))}
-      <div className="mt-auto rounded-xl border border-white/[.06] bg-white/[.02] p-3 text-xs text-fg-mute">
-        Find the signal. Challenge the evidence. Discover the buyer.
+      <div className="-mr-2 min-h-0 flex-1 space-y-3 overflow-y-auto pr-2">
+        {NAV_GROUPS.map((g, i) => (
+          <div key={i}>
+            {g.stage && <div className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-[.18em] text-fg-mute" title={g.about}>{g.stage}</div>}
+          {g.items.map((n) => (
+            <NavLink key={n.to} to={n.to} end={n.to === '/'} onClick={onNavigate}
+              className={({ isActive }) => clsx('group relative flex items-center gap-3 rounded-xl px-3 py-2 text-sm transition',
+                isActive ? 'bg-gradient-to-r from-coral/15 to-transparent text-fg' : 'text-fg-dim hover:bg-white/[.04] hover:text-fg')}>
+              {({ isActive }) => (<>
+                {isActive && <motion.span layoutId="nav-active" className="absolute left-0 top-2 h-[calc(100%-1rem)] w-[3px] rounded-full bg-coral" />}
+                <n.icon className={clsx('h-[18px] w-[18px]', isActive ? 'text-coral' : 'text-fg-mute group-hover:text-fg-dim')} aria-hidden />
+                {n.label}
+              </>)}
+            </NavLink>
+          ))}
+          </div>
+        ))}
       </div>
     </nav>
   )
@@ -50,6 +55,7 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
 function Topbar({ onMenu, onSearch }: { onMenu: () => void; onSearch: () => void }) {
   const { session } = useSession()
   const { history, clear } = useToast()
+  const voice = useVoice()
   const [bell, setBell] = useState(false)
   const [prof, setProf] = useState(false)
   const bellRef = useRef<HTMLDivElement>(null)
@@ -66,6 +72,7 @@ function Topbar({ onMenu, onSearch }: { onMenu: () => void; onSearch: () => void
         <Search className="h-4 w-4" aria-hidden /><span className="flex-1 truncate">Search or type a company domain…</span>
         <kbd className="hidden rounded border border-white/10 px-1.5 text-[10px] sm:inline">Ctrl K</kbd>
       </button>
+      <button onClick={voice.open} title="Voice command (Alt + V)" className="btn shrink-0 bg-gradient-to-r from-cyan to-violet px-3 text-ink-950 hover:brightness-110"><Mic className="h-[18px] w-[18px]" /><span className="hidden md:inline">Speak</span><span className="sr-only md:hidden">Voice command</span></button>
       <div className="ml-auto flex items-center gap-2">
         {session?.data_source === 'demo' && <span className="hidden rounded-full border border-violet/40 bg-violet/10 px-3 py-1 text-xs text-violet-soft md:inline">Demo data (synthetic)</span>}
         <span className={clsx('hidden items-center gap-2 rounded-full border px-3 py-1 text-xs sm:inline-flex', session?.ai ? 'border-ok/30 bg-ok/10 text-ok' : 'border-warn/30 bg-warn/10 text-warn')}

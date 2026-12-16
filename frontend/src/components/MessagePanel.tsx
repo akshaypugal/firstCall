@@ -4,8 +4,10 @@ import { Check, Copy, Mail, Send, Users } from 'lucide-react'
 import clsx from 'clsx'
 import { ApiError, api } from '../api/client'
 import type { Analysis, MessageDraft } from '../api/types'
-import { fmtDate, humanRole } from '../lib/format'
+import { copyText, fmtDate, humanRole } from '../lib/format'
+import { useToast } from './toast'
 import { Card, ErrorState, Notice, PriorityBadge, Segmented, Spinner, Tag } from './ui'
+import { VoiceArea, VoiceInput } from './voice'
 
 const METHOD_TONE: Record<MessageDraft['targeting']['method'], 'violet' | 'cyan' | 'coral' | 'dim'> = { mirrorfish_panel: 'violet', user: 'cyan', analysis_rank: 'coral', smarte_buying_group: 'dim' }
 
@@ -20,6 +22,7 @@ export function MessagePanel({ a }: { a: Analysis }) {
   const [subject, setSubject] = useState('')
   const [body, setBody] = useState('')
   const [copied, setCopied] = useState(false)
+  const toast = useToast()
 
   const run = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -31,7 +34,8 @@ export function MessagePanel({ a }: { a: Analysis }) {
     } catch (err) { setError(err as ApiError) } finally { setBusy(false) }
   }
   const copy = async () => {
-    try { await navigator.clipboard.writeText(`Subject: ${subject}\n\n${body}`); setCopied(true); setTimeout(() => setCopied(false), 2000) } catch { /* clipboard blocked: the text stays selectable */ }
+    if (await copyText(`Subject: ${subject}\n\n${body}`)) { setCopied(true); setTimeout(() => setCopied(false), 2000) }
+    else toast.push({ kind: 'error', title: 'Could not copy', message: 'Select the text and copy it by hand.' })
   }
   const byRef = new Map(a.buyers.map((b) => [b.ref, b]))
 
@@ -51,7 +55,7 @@ export function MessagePanel({ a }: { a: Analysis }) {
         <div><span className="label">Tone</span><Segmented value={tone} onChange={setTone} options={[{ value: 'friendly', label: 'Friendly' }, { value: 'direct', label: 'Direct' }, { value: 'formal', label: 'Formal' }]} /></div>
         <div>
           <label htmlFor="mprod" className="label">What you sell (one line)</label>
-          <input id="mprod" className="input" maxLength={300} placeholder="e.g. revenue analytics for B2B sales teams" value={product} onChange={(e) => setProduct(e.target.value)} />
+          <VoiceInput id="mprod" className="input" maxLength={300} placeholder="e.g. revenue analytics for B2B sales teams" value={product} onChange={(e) => setProduct(e.target.value)} />
         </div>
         <button className="btn-primary" disabled={busy}>{busy ? <Spinner /> : <Send className="h-4 w-4" />}{busy ? 'Drafting…' : 'Draft message'}</button>
       </form>
@@ -97,7 +101,7 @@ export function MessagePanel({ a }: { a: Analysis }) {
             <label htmlFor="msubj" className="sr-only">Subject</label>
             <input id="msubj" className="input mb-2 font-medium" value={subject} onChange={(e) => setSubject(e.target.value)} />
             <label htmlFor="mbody" className="sr-only">Message</label>
-            <textarea id="mbody" rows={11} className="input resize-y font-[inherit] leading-relaxed" value={body} onChange={(e) => setBody(e.target.value)} />
+            <VoiceArea id="mbody" rows={11} className="input resize-y font-[inherit] leading-relaxed" value={body} onChange={(e) => setBody(e.target.value)} />
             {out.message.angle && <p className="mt-2 text-xs text-fg-dim"><span className="text-fg-mute">Angle:</span> {out.message.angle}</p>}
             <p className="mt-2 text-[11px] text-fg-mute">Replace {'{{first_name}}'} yourself. SMARTe gives job titles, not names, and this app never sends messages.</p>
           </div>

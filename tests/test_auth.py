@@ -129,3 +129,34 @@ def test_api_requests_are_rate_limited(app, smarte, llm):
     codes = [post(small, "/api/icp/parse", {"text": ""}).status_code for _ in range(5)]
     assert codes[:3] == [400, 400, 400]
     assert codes[3:] == [429, 429]
+
+
+@pytest.mark.edge
+@pytest.mark.parametrize("path", ["/favicon.ico", "/api/session", "/static/app.css", "/login"])
+def test_background_request_does_not_expire_an_open_login_form(client, path):
+    token = _login_token(client)
+    client.get(path, follow_redirects=True)
+    resp = client.post("/login", data={"username": TEST_USER, "password": TEST_PASSWORD, "csrf_token": token})
+    assert resp.status_code == 302
+    assert client.get("/api/session").get_json()["user"] == TEST_USER
+
+
+@pytest.mark.edge
+def test_session_of_a_removed_user_is_signed_out(client):
+    with client.session_transaction() as sess:
+        sess["user"], sess["csrf"] = "former-user", "old"
+    assert client.get("/api/session").status_code == 401
+    with client.session_transaction() as sess:
+        assert "user" not in sess and "csrf" not in sess
+
+
+def test_app_script_url_matches_the_one_lazy_chunks_import(authed):
+    body = authed.get("/").get_data(as_text=True)
+    assert 'src="/static/mf/assets/app.js"' in body
+
+
+def test_app_page_loads_every_stylesheet_of_the_build(authed):
+    body = authed.get("/").get_data(as_text=True)
+    hrefs = [part.split('"')[0] for part in body.split('<link rel="stylesheet" href="')[1:]]
+    css = "".join(authed.get(href).get_data(as_text=True) for href in hrefs)
+    assert "--tw-" in css and ".btn-primary" in css, "the app's own styles are missing from the page"

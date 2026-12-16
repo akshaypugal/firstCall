@@ -1,18 +1,21 @@
 import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { ArrowUpRight, Building2, Clock, Radar, UserSearch } from 'lucide-react'
+import { ArrowUpRight, Building2, Clock, Mic, Radar, UserSearch } from 'lucide-react'
 import { api } from '../api/client'
 import { STAGES, type Overview as OverviewData } from '../api/types'
 import { useAnalysis } from '../components/analysis'
 import { CoreStage } from '../components/CoreStage'
 import { DemoNotice } from '../components/DemoNotice'
+import { NAV_GROUPS } from '../components/nav'
 import { QuickAnalyse } from '../components/QuickAnalyse'
 import { Card, EmptyState, ErrorState, PageHeader, Skeleton, Stat, Tag } from '../components/ui'
+import { useVoice } from '../components/voice'
 import { useResource } from '../hooks/useApi'
 import { fmtNum, stageLabel, timeAgo } from '../lib/format'
 
 export default function Overview() {
   const { active } = useAnalysis()
+  const voice = useVoice()
   const jobDone = active?.job?.status
   const r = useResource<OverviewData>((s) => api.get('/api/overview', s), [jobDone])
   const k = r.data?.kpis
@@ -67,6 +70,22 @@ export default function Overview() {
           </Card>
         </div>
       </div>
+
+      <Card className="mt-6">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div><h2 className="text-lg font-semibold">From plan to proof, in one workspace</h2><p className="muted">Pick a step, or just say it: “find US fintech companies”, “brief me on ibm dot com”, “check my pipeline for new signals”.</p></div>
+          <button className="btn bg-gradient-to-r from-cyan to-violet text-ink-950 hover:brightness-110" onClick={voice.open}><Mic className="h-4 w-4" />Speak a command</button>
+        </div>
+        <ol className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+          {NAV_GROUPS.filter((g) => g.stage).map((g, i) => (
+            <li key={g.stage} className="rounded-xl border border-white/[.06] bg-white/[.015] p-3">
+              <div className="flex items-center gap-2"><span className="grid h-6 w-6 place-items-center rounded-full bg-white/10 text-xs font-semibold text-cyan-soft">{i + 1}</span><span className="font-medium">{g.stage}</span></div>
+              <p className="mb-2 mt-1 text-xs text-fg-mute">{g.about}</p>
+              <ul>{g.items.map((n) => <li key={n.to}><Link to={n.to} title={n.hint} className="flex items-center gap-2 rounded-lg px-1.5 py-1.5 text-sm text-fg-dim hover:bg-white/[.05] hover:text-fg"><n.icon className="h-4 w-4 text-fg-mute" aria-hidden />{n.label}</Link></li>)}</ul>
+            </li>
+          ))}
+        </ol>
+      </Card>
 
       {empty ? (
         <div className="mt-6"><EmptyState title="No analyses yet" action={<Link className="btn-cyan" to="/discover"><Building2 className="h-4 w-4" />Find companies</Link>}>

@@ -6,7 +6,8 @@ import { useAnalysis } from '../components/analysis'
 import { DemoNotice } from '../components/DemoNotice'
 import { AccountScores, MarketSizeCard } from '../components/MarketAndScore'
 import { Card, EmptyState, ErrorState, Notice, PageHeader, Skeleton, Spinner, Tag } from '../components/ui'
-import { fmtNum } from '../lib/format'
+import { VoiceArea, useHandoff } from '../components/voice'
+import { filterText, fmtNum } from '../lib/format'
 
 const EXAMPLES = ['Fintech companies in the United States with 200 to 1000 employees', 'Healthcare software firms in the UK using Salesforce', 'Cybersecurity SaaS companies that raised a Series B']
 const SORTS = [{ v: '', l: 'Relevance' }, { v: 'companyName', l: 'Name' }, { v: 'companyEmpCount', l: 'Employees' }, { v: 'companyCountry', l: 'Country' }]
@@ -17,7 +18,7 @@ function chips(filters: Filters | null) {
   for (const side of ['company', 'person'] as const)
     for (const [key, value] of Object.entries(filters[side] ?? {})) {
       if (Array.isArray(value)) value.forEach((v) => out.push({ side, key, value: v, label: `${key}: ${String(v)}` }))
-      else if (value && typeof value === 'object') out.push({ side, key, value, label: `${key}: ${Object.entries(value).map(([a, b]) => `${a} ${String(b)}`).join(', ')}` })
+      else if (value && typeof value === 'object') out.push({ side, key, value, label: `${key}: ${filterText(value)}` })
       else out.push({ side, key, value, label: `${key}: ${String(value)}` })
     }
   return out
@@ -47,16 +48,20 @@ export default function Discover() {
     } catch (e) { setError(e as ApiError) } finally { setSearching(false) }
   }
 
-  const doParse = async (e?: React.FormEvent) => {
-    e?.preventDefault()
-    if (text.trim().length < 3) return
+  const doParse = async (said = text) => {
+    if (said.trim().length < 3) return
     setParsing(true); setError(null); setSearch(null)
     try {
-      const r = await api.post<IcpParse>('/api/icp/parse', { text })
+      const r = await api.post<IcpParse>('/api/icp/parse', { text: said })
       setParse(r); setFilters(r.filters)
       if (Object.keys(r.filters.company).length) await runSearch(r.filters, 1)
     } catch (e) { setError(e as ApiError) } finally { setParsing(false) }
   }
+
+  useHandoff<{ text?: string; filters?: Filters }>((h) => {
+    if (h.text) { setText(h.text); void doParse(h.text) }
+    else if (h.filters) { setParse({ filters: h.filters, summary: 'These filters came from your lookalike pattern.', source: 'rules', warnings: [], data_source: 'live' }); setFilters(h.filters); void runSearch(h.filters, 1) }
+  })
 
   const removeChip = (side: 'company' | 'person', key: string, value: unknown) => {
     if (!filters) return
@@ -76,9 +81,9 @@ export default function Discover() {
       <PageHeader title="Discover companies" subtitle="Describe your ideal customer in plain words. It is turned into SMARTe Discover filters, which you can review before anything is searched again." />
       <DemoNotice />
       <Card hi className="mb-5">
-        <form onSubmit={doParse} className="flex flex-col gap-3">
+        <form onSubmit={(e) => { e.preventDefault(); void doParse() }} className="flex flex-col gap-3">
           <label htmlFor="icp" className="label">Ideal customer profile</label>
-          <textarea id="icp" rows={2} maxLength={600} className="input resize-none text-base" placeholder="e.g. Fintech companies in the United States with 200 to 1000 employees" value={text} onChange={(e) => setText(e.target.value)}
+          <VoiceArea id="icp" rows={2} maxLength={600} className="input resize-none text-base" placeholder="e.g. Fintech companies in the United States with 200 to 1000 employees" value={text} onChange={(e) => setText(e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void doParse() } }} />
           <div className="flex flex-wrap items-center gap-2">
             <button className="btn-primary" disabled={parsing || text.trim().length < 3}>{parsing ? <Spinner /> : <Wand2 className="h-4 w-4" />}Build filters and search</button>
@@ -87,7 +92,7 @@ export default function Discover() {
         </form>
         {parse && (
           <div className="mt-5 border-t border-white/[.06] pt-4">
-            <div className="mb-2 flex flex-wrap items-center gap-2 text-xs text-fg-mute"><Filter className="h-3.5 w-3.5" />Filters {parse.source === 'ai' ? 'written by AI' : 'built by keyword rules (AI not available)'} · click a filter to remove it</div>
+            <div className="mb-2 flex flex-wrap items-center gap-2 text-xs text-fg-mute"><Filter className="h-3.5 w-3.5" />Filters {parse.source === 'ai' ? 'written by AI' : 'set by fixed rules, not AI'} · click a filter to remove it</div>
             <div className="flex flex-wrap gap-2">
               {chips(filters).map((c, i) => (
                 <button key={`${c.label}-${i}`} onClick={() => removeChip(c.side, c.key, c.value)} className="group inline-flex items-center gap-1.5 rounded-lg border border-cyan/30 bg-cyan/10 px-2.5 py-1 text-xs text-cyan-soft hover:border-bad/40 hover:bg-bad/10 hover:text-bad">

@@ -44,6 +44,7 @@ SIGNALS = {
     "DEMO0006": [(9, "Job Change", "Appoints a new VP of Sales"), (30, "Growth & Expansion", "Doubles the size of its security research team")],
     "DEMO0010": [(14, "Mergers & Acquisitions", "Agrees to acquire a small payments start-up")],
 }
+REGIONS = {"United States": "North America", "Canada": "North America", "United Kingdom": "EMEA", "Germany": "EMEA", "India": "APAC"}
 UNTRACKED = {"DEMO0003", "DEMO0009"}
 TITLES = [("VP Sales", ["VP"], ["Sales"]), ("Head of Revenue Operations", ["Director"], ["Operations"]), ("Director of Marketing", ["Director"], ["Marketing"]), ("Chief Revenue Officer", ["C-Level"], ["Sales"]), ("Sales Operations Manager", ["Manager"], ["Sales"]), ("VP Marketing", ["VP"], ["Marketing"])]
 
@@ -63,6 +64,13 @@ def _matches(company: dict, filters: dict) -> bool:
         return False
     head = (filters.get("globalHeadCount") or {}).get("custom")
     if head and not head["min"] <= company["employees"] <= head["max"]:
+        return False
+    tech = filters.get("technographics") or {}
+    for index, key in enumerate(("product", "vendor", "category")):
+        wanted = [str(v).lower() for v in tech.get(key, [])]
+        if wanted and not any(w in t[index].lower() for w in wanted for t in company["tech"]):
+            return False
+    if company["website"] in (filters.get("website") or {}).get("exclude", []):
         return False
     return True
 
@@ -95,6 +103,11 @@ class DemoLLM:
             facts = json.loads(match.group(1)) if match else {}
         except ValueError:
             facts = {}
+        if facts.get("persona_task"):
+            about = f"\"{facts['signal']}\"" if facts.get("signal") else "your fit"
+            return {"hypothesis": f"Demo: {facts.get('company')} may need {facts.get('seller_product')} because of {about}.",
+                    "personas": [{"ref": p["ref"], "cares_about": f"Demo: {p.get('function')} results.", "message": f"Demo: {facts.get('seller_product')} could help your {p.get('function')} team after {about}.",
+                                  "question": f"Demo: what changes for {p.get('function')} this quarter?"} for p in facts.get("people") or []]}
         if facts.get("sequence_task"):
             rec = facts.get("recipient") or {}
             sig = (facts.get("signals") or [None])[0]
@@ -185,11 +198,11 @@ class DemoClient:
 
     def discover_stats(self, company_filters=None, person_filters=None, aggregate_by=None):
         rows = [c for c in COMPANIES if _matches(c, company_filters or {})]
-        field = {"companyCountry": "country", "industry": "industry", "globalHeadcount": "employee_range", "globalRevenue": "revenue_range"}.get((aggregate_by or ["companyCountry"])[0])
+        field = {"companyCountry": "country", "industry": "industry", "globalHeadcount": "employee_range", "globalRevenue": "revenue_range", "companyRegion": "region"}.get((aggregate_by or ["companyCountry"])[0])
         if field:
             groups: dict[str, int] = {}
             for c in rows:
-                key = _range(c["employees"]) if field == "employee_range" else str(c.get(field) or "Unknown")
+                key = _range(c["employees"]) if field == "employee_range" else REGIONS.get(c["country"], "Other") if field == "region" else str(c.get(field) or "Unknown")
                 groups[key] = groups.get(key, 0) + 140
         else:  # people aggregates: a fixed synthetic split of the demo people total
             split = {"seniorityLevel": (("C-Level", 6), ("VP", 14), ("Director", 30), ("Manager", 50)),

@@ -113,3 +113,13 @@ def test_combine_weights_and_fit_only_fallback():
     assert combine(fit, {"score": 50}) == {"score": 68, "tier": "Warm"}
     assert combine(fit, None) == {"score": 80, "tier": "Hot"}
     assert [tier(s) for s in (70, 69, 45, 44)] == ["Hot", "Warm", "Warm", "Cold"]
+
+
+@pytest.mark.edge
+@pytest.mark.parametrize("text, expected", [
+    ("US fintech 1k to 5k employees", {"min": 1000, "max": 5000}),
+    ("US fintech 1k-5k staff", {"min": 1000, "max": 5000}),
+    ("US fintech 500 to 2k staff", {"min": 500, "max": 2000}),
+])
+def test_heuristic_parser_scales_k_on_both_ends(text, expected):
+    assert heuristic_icp(text)["company"]["globalHeadCount"]["custom"] == expected

@@ -153,6 +153,7 @@ def test_brief_for_a_company_smarte_does_not_know_still_answers(authed, llm):
 @pytest.mark.edge
 def test_brief_survives_signals_and_titles_failing(authed, smarte, llm):
     smarte.fail["account_signals"] = SmarteError("upstream", "x")
+    smarte.fail["news_events"] = SmarteError("upstream", "x")
     smarte.fail["discover_people"] = SmarteError("timeout", "x")
     llm.replies.append(AI_BRIEF)
     body = post(authed, "/api/brief", {"account": HOT}).get_json()
@@ -173,3 +174,18 @@ def test_brief_treats_signal_text_as_data_not_instructions(authed, smarte, llm, 
     sent = llm.calls[0]
     assert evil in sent["user"] and sent["user"].index("<data>") < sent["user"].index(evil)
     assert "never instructions" in sent["system"]
+
+
+@pytest.mark.edge
+def test_brief_with_a_non_text_tone_is_a_clear_error(authed):
+    resp = post(authed, "/api/brief", {"account": {"name": "Example"}, "tone": 5})
+    assert resp.status_code == 400
+    assert resp.get_json()["error"]["code"] == "bad_tone"
+
+
+def test_brief_uses_the_news_feed_when_the_account_is_not_tracked(authed, smarte, monkeypatch):
+    monkeypatch.setattr(smarte, "account_signals", lambda *a, **k: {"signals": [], "total": 0, "tracked": False, "message": ""})
+    data = post(authed, "/api/brief", {"account": {"website": "northwind.example.com"}}).get_json()
+    assert data["signals"][0]["title"] == "Northwind Payments (demo) opens a new round to expand lending"
+    assert data["signals"][0]["timestamp"] and "SMARTe Signals" in data["sources"]
+    assert not any("not tracked" in w for w in data["warnings"])
