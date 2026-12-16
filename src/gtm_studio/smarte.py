@@ -49,6 +49,13 @@ def _first_dict(data: Any) -> dict | None:
     return data if isinstance(data, dict) else None
 
 
+def _joined(value: Any) -> str | None:
+    """Discover returns some person fields as lists; show them as one short label."""
+    items = value if isinstance(value, list) else [value]
+    text = " / ".join(str(v).strip() for v in items if isinstance(v, (str, int)) and str(v).strip())
+    return text[:120] or None
+
+
 def _clean(value: Any) -> Any:
     return value if value not in ("", [], {}) else None
 
@@ -355,6 +362,9 @@ class SmarteClient:
     def enrich_company(self, company_id: str | None = None, name: str | None = None, website: str | None = None) -> dict:
         data = self._post("/v8/enrich/company", self._company_ids(company_id, name, website))
         row = _first_dict(data)
+        # The live v8 response nests the fields: {"enrichmentStatus": ..., "company": {"companyId": ...}}.
+        if isinstance(row, dict) and isinstance(row.get("company"), dict) and not row.get("companyName"):
+            row = {**row["company"], "smarteTransactionId": row.get("smarteTransactionId")}
         if not row or not (row.get("companyName") or row.get("companyId")):
             raise SmarteError("no_data", "SMARTe has no match for that company.")
         return {
@@ -451,9 +461,88 @@ class SmarteClient:
             raise
         out = normalize_news_events(data)
         out["domain"] = host
+        out["company_guid"] = str(data.get("company_guid") or "")[:40] or None if isinstance(data, dict) else None
         # The live endpoint returns no total count, so a full page means there may be more.
         out["has_more"] = out["total"] > page * size if out["total_known"] else len(out["events"]) >= size
         return out
+
+    def subscribe_signals(self, domain: str, company_guid: str) -> dict:
+        """POST {signals}/signals/v1/domains/subscribe. SMARTe then tracks the company for new signals.
+
+        The docs' sample body uses company_guid/company_domain (verified live). 409 means it is already
+        subscribed, which is treated as success.
+        """
+        host = clean_domain(domain)
+        guid = str(company_guid or "").strip()
+        if not host or not guid:
+            raise SmarteError("bad_request", "A company domain and SMARTe company id are needed to subscribe.")
+        url = f"{self.signals_url}/signals/v1/domains/subscribe"
+        body = {"company_guid": guid[:40], "company_domain": host}
+        try:
+            data = self._execute("/signals/v1/domains/subscribe", lambda: self._session.post(url, json=body, headers={**self._headers(signals_host=True), "Content-Type": "application/json"}, timeout=self.timeout), signals=True)
+        except SmarteError as exc:
+            if exc.status == 409:
+                return {"domain": host, "status": "already_subscribed", "message": f"{host} is already tracked in SMARTe Signals."}
+            raise
+        msg = data.get("message") if isinstance(data, dict) else None
+        return {"domain": host, "status": "subscribed", "message": str(msg or f"{host} is now tracked in SMARTe Signals.")[:200]}
+
+    PEOPLE_LEVELS = ("VP", "Head", "Director")
+
+    def people_at_company(self, company_id: str, page_size: int = 20) -> dict:
+        """Discover person preview at one company (VP, Head, Director). Titles and ids only; no names."""
+        if not company_id:
+            raise SmarteError("bad_request", "A SMARTe company id is needed.")
+        body = {"companyFilters": {"companyId": {"include": [company_id]}},
+                "personFilters": {"seniorityLevel": {"include": list(self.PEOPLE_LEVELS)}},
+                "pagination": {"pageNumber": 1, "pageSize": min(page_size, 50)}}
+        try:
+            data = self._post("/v2/discover/person", body)
+        except SmarteError as exc:
+            if exc.kind == "no_data":
+                return {"buyers": [], "total": 0}
+            raise
+        buyers = []
+        for row in (data or {}).get("data") or []:
+            person = row.get("person") if isinstance(row, dict) else None
+            if not isinstance(person, dict) or not person.get("jobTitle"):
+                continue
+            buyers.append({
+                "id": str(person.get("experienceId") or "")[:64] or None,
+                "title": str(person.get("jobTitle"))[:200],
+                "level": _joined(person.get("seniorityLevel")),
+                "function": _joined(person.get("department")),
+                "sub_function": None,
+                "country": _clean(person.get("workCountry")),
+                "has_email": person.get("hasEmail"),
+                "has_mobile": person.get("hasMobile"),
+            })
+        return {"buyers": buyers, "total": int(_num((data or {}).get("totalRecords")) or len(buyers)), "transaction_id": (data or {}).get("smarteTransactionId")}
+
+    def enrich_person(self, experience_id: str) -> dict:
+        """POST /v8/enrich/person by experienceId: name, LinkedIn, work email and phones for one person.
+
+        This is contact data: callers must not store it, log it or send it to an AI model.
+        """
+        exp = str(experience_id or "").strip()
+        if not exp or len(exp) > 64 or not exp.replace("-", "").isalnum():
+            raise SmarteError("bad_request", "That person reference is not valid.")
+        data = self._post("/v8/enrich/person", {"experienceId": exp})
+        row = _first_dict(data)
+        if not row or not (row.get("fullName") or row.get("firstName")):
+            raise SmarteError("no_data", "SMARTe has no contact details for this person.")
+        current = next((e for e in row.get("currentExperience") or [] if isinstance(e, dict) and str(e.get("experienceId") or "") == exp), None)
+        current = current or next((e for e in row.get("currentExperience") or [] if isinstance(e, dict)), {})
+        def txt(v, n=200):
+            return str(v).strip()[:n] if isinstance(v, (str, int)) and str(v).strip() else None
+        return {
+            "full_name": txt(row.get("fullName")), "first_name": txt(row.get("firstName"), 80), "last_name": txt(row.get("lastName"), 80),
+            "linkedin_url": txt(row.get("linkedinUrl"), 300) if str(row.get("linkedinUrl") or "").startswith(("https://", "http://", "www.", "linkedin.com")) else None,
+            "email": txt(current.get("email"), 200), "work_phone": txt(current.get("workPhone"), 40),
+            "mobile": txt(row.get("mobileNumber"), 40), "direct_dial": txt(row.get("directDial") or row.get("directDial1"), 40),
+            "job_title": txt(current.get("jobTitle")), "company": txt(current.get("companyName")),
+            "status": txt(row.get("enrichmentStatus"), 40),
+        }
 
     def buying_group(self, company_id: str | None = None, name: str | None = None, website: str | None = None, page_size: int = 20) -> dict:
         """POST /v1/buying-group: SMARTe's own buying-group agent. Returns titles, levels and functions only."""

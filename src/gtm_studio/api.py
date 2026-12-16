@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import logging
+import threading
+import time
 from datetime import date
 
 from flask import Blueprint, Response, current_app, jsonify, request, session
@@ -88,6 +90,71 @@ def signals():
     except SmarteError as exc:
         raise from_smarte(exc) from exc
     return jsonify({**out, "data_source": svc.smarte.source})
+
+
+@api.post("/signals/subscribe")
+def signals_subscribe():
+    """Subscribe a company in SMARTe Signals so it is tracked for new events."""
+    svc = _svc()
+    data = _body()
+    domain = clean_domain(data.get("domain"))
+    if not domain:
+        raise AppError("bad_domain", "Enter a company domain such as ibm.com.", 422)
+    guid = data.get("company_guid")
+    if guid is not None and (not isinstance(guid, str) or not guid.isalnum() or len(guid) > 40):
+        raise AppError("bad_company", "That SMARTe company id is not valid.", 422)
+    try:
+        if not guid:
+            guid = svc.smarte.enrich_company(website=domain).get("company_id")
+        if not guid:
+            raise AppError("no_company", "SMARTe has no company id for that domain, so it cannot be subscribed.", 422)
+        out = svc.smarte.subscribe_signals(domain, guid)
+    except SmarteError as exc:
+        raise from_smarte(exc) from exc
+    log.info("signals subscribe user=%s domain=%s status=%s", session.get("user"), domain, out["status"])
+    return jsonify({**out, "data_source": svc.smarte.source})
+
+
+# ---- Contact reveal: SMARTe Enrich person, on demand, never stored ------------------------------
+CONTACT_LIMIT_PER_HOUR = 40
+_contact_lock = threading.Lock()
+_contact_calls: dict[str, list[float]] = {}
+
+
+def _contact_budget(user: str) -> None:
+    now = time.time()
+    with _contact_lock:
+        recent = [t for t in _contact_calls.get(user, []) if now - t < 3600]
+        if len(recent) >= CONTACT_LIMIT_PER_HOUR:
+            raise AppError("contact_limit", f"You can reveal up to {CONTACT_LIMIT_PER_HOUR} contacts an hour.", 429)
+        recent.append(now)
+        _contact_calls[user] = recent
+
+
+@api.post("/analyses/<analysis_id>/buyers/<buyer_ref>/contact")
+def buyer_contact(analysis_id: str, buyer_ref: str):
+    """Look up one buyer's name, work email, phones and LinkedIn with SMARTe Enrich (person).
+
+    The result goes to the signed-in user only: it is not saved, not logged and never sent to the AI.
+    """
+    svc = _svc()
+    found = svc.store.get_analysis(analysis_id)
+    if not found:
+        raise AppError("not_found", "That analysis was not found.", 404)
+    buyer = next((b for b in found.get("buyers", []) if b.get("ref") == buyer_ref), None)
+    if not buyer:
+        raise AppError("bad_buyer", "That buyer is not part of this analysis.", 404)
+    if not buyer.get("contact_ref"):
+        raise AppError("no_contact_ref", "SMARTe's Buying Group gives job titles only, so this buyer cannot be looked up. People found through SMARTe Discover can.", 422)
+    _contact_budget(session["user"])
+    try:
+        contact = svc.smarte.enrich_person(buyer["contact_ref"])
+    except SmarteError as exc:
+        raise from_smarte(exc) from exc
+    log.info("contact reveal user=%s analysis=%s ref=%s", session.get("user"), analysis_id, buyer_ref)
+    resp = jsonify({"ref": buyer_ref, "contact": contact, "data_source": svc.smarte.source})
+    resp.headers["Cache-Control"] = "no-store"
+    return resp
 
 
 # ---- Buyer analysis ---------------------------------------------------------------------------

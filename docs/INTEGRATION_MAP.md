@@ -21,6 +21,9 @@ Status: **existing** = was already in GTM Studio, **added** = built for MirrorFi
 | `POST /api/target/rank` | existing, now in new UI | `/v8/enrich/company` (+ technographics), Signals | Discover: Account scoring (60% fit, 40% signal heat) |
 | `POST /api/campaigns`, `GET /api/campaigns[/{id}]` | added | none new: reads saved analyses; 1 AI call per company for its 1 to 3 step sequence, template fallback | Campaigns (Execute) |
 | `GET /api/campaigns/{id}/export` | added | none | CSV for CRM import: company, job title, step drafts; no names, emails or phones; formula cells neutralised |
+| `POST /api/signals/subscribe` | added | `POST signals.smarte.pro/signals/v1/domains/subscribe` `{company_guid, company_domain}` (verified live; 409 = already subscribed). Also called automatically when an analysed company has no news | Signals: Track button |
+| `POST /api/analyses/{id}/buyers/{ref}/contact` | added | `POST /v8/enrich/person` `{experienceId}` (verified live): name, work email, phones, LinkedIn. Not stored, not logged, never sent to AI; 40 per user per hour | Buyer card: Reveal contact |
+| (analysis buyers step fallback) | added | `POST /v2/discover/person` with `companyId` + seniority VP/Head/Director, when the Buying Group agent fails or is empty (live on 16 Dec: Buying Group returned 500 "404 NOT_FOUND" even for the docs' own sample) | Buyer discovery |
 | `POST /api/analyses/{id}/message` | added | MirrorFish buyer panel (3 AI calls in parallel) + 1 AI draft call; falls back to the SMARTe Buying Group order and a template | Buyer Discovery: Draft a first message |
 | `GET /api/overview` | added | counts over stored analyses | Overview |
 | `GET /api/analytics?from&until` | added | counts over stored analyses + pipeline | Reports & Analytics |
@@ -30,7 +33,7 @@ Status: **existing** = was already in GTM Studio, **added** = built for MirrorFi
 
 1. **Resolve company**: SMARTe Enrich company (name, industry, size, revenue, country, funding, website).
 2. **Fetch signals**: `news_events` for the last 180 days (max 20); falls back to the Account Signal API `POST /v1/account-signal`.
-3. **Buying group**: SMARTe Buying Group agent `POST /v1/buying-group`. Documented fields per person: `conGUID, conJobTitle, conLevels, conFunctions, conSubFunctions, conWorkLocCountry`. No names, emails, phones or LinkedIn URLs exist in that API, so none are shown.
+3. **Buying group**: SMARTe Buying Group agent `POST /v1/buying-group`. Documented fields per person: `conGUID, conJobTitle, conLevels, conFunctions, conSubFunctions, conWorkLocCountry`. No names, emails, phones or LinkedIn URLs exist in that API. Contacts can be revealed only for people found through SMARTe Discover (their experienceId goes to Enrich person). The live v8 Enrich company response nests its fields under `company`.
 4. **Evaluate**: one JSON-mode AI call over the facts (max 8 candidates). Output is validated: unknown refs are dropped, enums are forced to known values, and text is length-limited.
 5. **Save**: analysis to SQLite; the company is added to the pipeline (an existing card keeps its stage and notes).
 

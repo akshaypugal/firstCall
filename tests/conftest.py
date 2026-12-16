@@ -47,7 +47,7 @@ class FakeSmarte(DemoClient):
             raise self.fail[name]
 
 
-for _name in ("discover_companies", "discover_stats", "discover_people", "enrich_company", "enrich_technographics", "account_signals", "news_events", "buying_group"):
+for _name in ("discover_companies", "discover_stats", "discover_people", "enrich_company", "enrich_technographics", "account_signals", "news_events", "buying_group", "people_at_company", "enrich_person", "subscribe_signals"):
     def _wrap(name):
         parent = getattr(DemoClient, name)
 
