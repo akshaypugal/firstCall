@@ -31,6 +31,12 @@ def health():
     return jsonify({"status": "ok", "commit": svc.cfg.commit, "data_source": svc.smarte.source})
 
 
+@web.get("/auth-check")
+def auth_check():
+    """For the nginx container: is this request signed in? Says nothing else."""
+    return "", 204 if session.get("user") in _svc().cfg.users else 401
+
+
 @web.route("/login", methods=["GET", "POST"])
 def login():
     svc = _svc()

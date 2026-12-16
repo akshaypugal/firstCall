@@ -1,0 +1,8 @@
+# Only what the back-end image copies. Secrets must never reach the build.
+*
+!requirements.txt
+!src
+!scripts/create_user.py
+**/__pycache__
+**/*.pyc
+**/.env*
