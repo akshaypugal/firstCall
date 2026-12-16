@@ -153,3 +153,12 @@ export interface Campaign { id: string; name: string; created_at: string; create
 export interface CampaignSummary { id: string; name: string; created_at: string; created_by: string; tone: string; touches: number; ai_used: boolean; accounts: number }
 
 export interface Contact { full_name: string | null; first_name: string | null; last_name: string | null; linkedin_url: string | null; email: string | null; work_phone: string | null; mobile: string | null; direct_dial: string | null; job_title: string | null; company: string | null; status: string | null }
+
+export interface AudienceSim {
+  generated_at: string; minutes: number; engine: string; rounds: number; simulation_id: string
+  smarte_summary: { country: string; companies: number; persons: number; by_department: Record<string, number>; by_seniority: Record<string, number>; source: string; assumptions?: string[] }
+  seed_personas: { role: string; group: string; level?: string; cares: string; basis: string }[]
+  requirement: string
+  profiles: { username?: string; name?: string; bio?: string; persona?: string; profession?: string; interested_topics?: string[] }[]
+  report: { report_id: string | null; title: string | null; markdown: string }
+}

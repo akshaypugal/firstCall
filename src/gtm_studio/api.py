@@ -1,8 +1,10 @@
 """JSON API for the three modules. Every route needs login (enforced in create_app)."""
 from __future__ import annotations
 
+import json
 import logging
 import threading
+from pathlib import Path
 import time
 from datetime import date
 
@@ -113,6 +115,22 @@ def signals_subscribe():
         raise from_smarte(exc) from exc
     log.info("signals subscribe user=%s domain=%s status=%s", session.get("user"), domain, out["status"])
     return jsonify({**out, "data_source": svc.smarte.source})
+
+
+# ---- Audience simulation (MiroFish, run offline by scripts/mirofish_audience.py) -----------------
+AUDIENCE_FILE = Path(__file__).resolve().parent / "audience_sim.json"
+
+
+@api.get("/audience")
+def audience():
+    """The latest MiroFish audience simulation: SMARTe counts summary, the 50 personas, and the report."""
+    if not AUDIENCE_FILE.is_file():
+        raise AppError("no_simulation", "No audience simulation has been run yet. Run scripts/mirofish_audience.py with MiroFish running locally.", 404)
+    try:
+        data = json.loads(AUDIENCE_FILE.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        raise AppError("bad_simulation", "The saved audience simulation could not be read.", 500) from exc
+    return jsonify({"simulation": data})
 
 
 # ---- Contact reveal: SMARTe Enrich person, on demand, never stored ------------------------------

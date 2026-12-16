@@ -141,3 +141,15 @@ def test_client_enrich_company_reads_the_nested_live_shape():
     api, _ = make(Resp(200, body))
     out = api.enrich_company(website="hubspot.com")
     assert out["company_id"] == "028DE516C10FA5A5" and out["name"] == "HubSpot"
+
+
+def test_audience_route_serves_the_saved_simulation_or_explains(authed, client, tmp_path, monkeypatch):
+    import json as _json
+    import gtm_studio.api as api_mod
+    assert client.get("/api/audience").status_code == 401
+    monkeypatch.setattr(api_mod, "AUDIENCE_FILE", tmp_path / "missing.json")
+    assert authed.get("/api/audience").status_code == 404
+    f = tmp_path / "sim.json"
+    f.write_text(_json.dumps({"seed_personas": [{"role": "VP of Sales"}], "report": {"markdown": "# Report"}}), encoding="utf-8")
+    monkeypatch.setattr(api_mod, "AUDIENCE_FILE", f)
+    assert authed.get("/api/audience").get_json()["simulation"]["report"]["markdown"] == "# Report"

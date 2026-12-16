@@ -14,6 +14,7 @@ const Arena = lazy(() => import('./pages/Arena'))
 const Committee = lazy(() => import('./pages/Committee'))
 const Pipeline = lazy(() => import('./pages/Pipeline'))
 const Campaigns = lazy(() => import('./pages/Campaigns'))
+const Audience = lazy(() => import('./pages/Audience'))
 const Reports = lazy(() => import('./pages/Reports'))
 const Settings = lazy(() => import('./pages/Settings'))
 const NotFound = lazy(() => import('./pages/NotFound'))
@@ -33,7 +34,7 @@ export function App() {
                 {([
                   ['/', Overview], ['/discover', Discover], ['/signals', Signals], ['/buyers', Buyers], ['/buyers/:id', Buyers],
                   ['/arena', Arena], ['/arena/:id', Arena], ['/committee', Committee], ['/committee/:id', Committee],
-                  ['/pipeline', Pipeline], ['/campaigns', Campaigns], ['/campaigns/:id', Campaigns], ['/reports', Reports], ['/settings', Settings], ['*', NotFound],
+                  ['/pipeline', Pipeline], ['/campaigns', Campaigns], ['/campaigns/:id', Campaigns], ['/audience', Audience], ['/reports', Reports], ['/settings', Settings], ['*', NotFound],
                 ] as const).map(([path, Page]) => (
                   <Route key={path} path={path} element={<Suspense fallback={<PageFallback />}><Page /></Suspense>} />
                 ))}
