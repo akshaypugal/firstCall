@@ -1,5 +1,5 @@
 {
-  "name": "mirrorfish-ui",
+  "name": "first-call-ui",
   "private": true,
   "version": "1.0.0",
   "type": "module",
@@ -9,6 +9,7 @@
     "typecheck": "tsc -b"
   },
   "dependencies": {
+    "@fontsource/bebas-neue": "^5.3.1",
     "@react-three/drei": "^9.122.0",
     "@react-three/fiber": "^8.18.0",
     "@xyflow/react": "^12.12.1",

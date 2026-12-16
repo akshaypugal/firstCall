@@ -1,5 +1,5 @@
 "use strict";
-// GTM Studio front end. All text is inserted with textContent (never innerHTML), so data from
+// First Call front end. All text is inserted with textContent (never innerHTML), so data from
 // SMARTe or the AI model cannot inject markup. All SMARTe and AI calls happen on the server.
 
 const csrf = document.querySelector('meta[name="csrf"]').content;

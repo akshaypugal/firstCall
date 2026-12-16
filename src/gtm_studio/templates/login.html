@@ -3,36 +3,88 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sign in · GTM Studio</title>
-<style>
-  :root { --coral:#e8553e; --ink:#141b2d; --muted:#667085; --line:#e4e7ec; }
-  * { box-sizing:border-box; }
-  body { margin:0; min-height:100vh; display:grid; place-items:center; background:linear-gradient(160deg,#fff 55%,#fbe3dd); font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:var(--ink); }
-  main { width:min(400px,92vw); background:#fff; border:1px solid var(--line); border-radius:16px; padding:32px; box-shadow:0 10px 30px rgba(20,27,45,.08); }
-  h1 { margin:0 0 4px; font-size:1.5rem; }
-  h1 span { color:var(--coral); }
-  p { margin:0 0 20px; color:var(--muted); }
-  label { display:block; margin:14px 0 6px; font-weight:600; font-size:.9rem; }
-  input { width:100%; padding:11px 12px; border:1px solid #cdd2da; border-radius:10px; font:inherit; }
-  input:focus-visible, button:focus-visible { outline:3px solid #f6b3a8; outline-offset:1px; }
-  button { margin-top:22px; width:100%; padding:12px; border:0; border-radius:10px; background:var(--coral); color:#fff; font:inherit; font-weight:600; cursor:pointer; }
-  button:hover { background:#d8452e; }
-  .error { margin:0 0 14px; padding:10px 12px; border-radius:10px; background:#fdecea; color:#912018; font-size:.9rem; }
-</style>
+<title>Sign in · First Call</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' fill='none'%3E%3Cpath d='M20 4v5M8.700 8.700l3.500 3.500M31.300 8.700l-3.500 3.500M3.500 20h4.500M32 20h4.500' stroke='%23ffcf3a' stroke-width='2.4' stroke-linecap='round'/%3E%3Cpath d='M10 27a10 10 0 0120 0z' fill='%23ffcf3a'/%3E%3Cpath d='M4 27h32M11 33h18' stroke='%23ff4d3d' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>{% include "login.css" %}</style>
 </head>
 <body>
-<main>
-  <h1>GTM <span>Studio</span></h1>
-  <p>Sign in to plan, target and engage with SMARTe data.</p>
-  {% if error %}<div class="error" role="alert">{{ error }}</div>{% endif %}
-  <form method="post" action="{{ url_for('web.login') }}" autocomplete="on">
-    <input type="hidden" name="csrf_token" value="{{ csrf }}">
-    <label for="username">Username</label>
-    <input id="username" name="username" type="text" autocomplete="username" required maxlength="64" autofocus>
-    <label for="password">Password</label>
-    <input id="password" name="password" type="password" autocomplete="current-password" required maxlength="200">
-    <button type="submit">Sign in</button>
-  </form>
+<canvas id="scene" aria-hidden="true"></canvas>
+<main class="page">
+  <section class="story" aria-label="About First Call">
+    <div class="top">
+    <div class="brand">
+      <svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M20 4v5M8.700 8.700l3.500 3.500M31.300 8.700l-3.500 3.500M3.500 20h4.500M32 20h4.500" stroke="#ffcf3a" stroke-width="2.4" stroke-linecap="round"/><path d="M10 27a10 10 0 0120 0z" fill="#ffcf3a"/><path d="M4 27h32M11 33h18" stroke="#ff4d3d" stroke-width="2.4" stroke-linecap="round"/></svg>
+      <span>First <b>Call</b></span>
+    </div>
+      <nav id="stages" class="stages" aria-label="What you can do, by stage"></nav>
+    </div>
+    <h1 class="poster" aria-label="First Call"><span>First</span><span>Call</span></h1>
+    <div class="lower">
+      <p class="tag">The right account, <em>every morning.</em></p>
+      <p id="about" class="about"></p>
+    </div>
+  </section>
+
+  <section id="card" class="card" aria-labelledby="title">
+    <div id="status" class="status" data-state="wait" role="status"><i></i><span>Checking the server</span></div>
+    <h2 id="title">Welcome back</h2>
+    <p id="lead">Sign in to pick up where you left off.</p>
+    <div id="alert" class="alert" role="alert" {% if not error %}hidden{% endif %}>{{ error or "" }}</div>
+    <div id="tries" class="tries" hidden aria-hidden="true"></div>
+    <form id="form" method="post" action="{{ url_for('web.login') }}" autocomplete="on">
+      <input type="hidden" name="csrf_token" value="{{ csrf }}">
+      <div class="field">
+        <input id="username" name="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="64" placeholder=" " aria-describedby="username-hint" autofocus>
+        <label for="username">Username</label>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4-6.5 8-6.5s7 2 8 6.5"/></svg>
+        <svg class="tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="left:auto"><path d="M4 12.5l5.5 5.5L20 7"/></svg>
+        <div id="username-hint" class="hint" aria-live="polite"></div>
+      </div>
+      <div class="field" style="margin-top:4px">
+        <input id="password" name="password" type="password" autocomplete="current-password" required maxlength="200" placeholder=" " aria-describedby="password-hint">
+        <label for="password">Password</label>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 018 0v3"/></svg>
+        <button id="eye" class="eye" type="button" aria-pressed="false" aria-label="Show password" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 12c2.5-4.7 6-7 10-7s7.500 2.300 10 7c-2.500 4.700-6 7-10 7s-7.500-2.300-10-7z"/><circle cx="12" cy="12" r="3"/><line x1="4" y1="4" x2="20" y2="20"/></svg></button>
+        <div id="password-hint" class="hint" aria-live="polite"></div>
+      </div>
+      <div id="options" class="row" hidden>
+        <label><input id="remember" type="checkbox">Remember my username</label>
+        <button class="link" type="button" data-open="help">Need help?</button>
+      </div>
+      <button id="go" class="go" type="submit"><span class="text">Sign in</span></button>
+    </form>
+    <p id="foot" class="foot" hidden><button class="link" type="button" data-open="safe">How your sign-in is protected</button></p>
+  </section>
 </main>
+
+<dialog id="help" aria-labelledby="help-t">
+  <h3 id="help-t">Trouble signing in?</h3>
+  <p>Accounts are created by your First Call team. There is no public sign-up.</p>
+  <ul>
+    <li><b>Forgot your password?</b> Ask the person who gave you access to set a new one.</li>
+    <li><b>Check Caps Lock.</b> Passwords are case-sensitive. Use the eye button to see what you typed.</li>
+    <li><b>Locked out?</b> After 5 wrong tries you need to wait a few minutes.</li>
+    <li><b>Keyboard:</b> <kbd>Tab</kbd> moves on, <kbd>Enter</kbd> signs in, <kbd>Esc</kbd> closes this.</li>
+  </ul>
+  <button class="close" type="button" data-close>Got it</button>
+</dialog>
+<dialog id="safe" aria-labelledby="safe-t">
+  <h3 id="safe-t">How your sign-in is protected</h3>
+  <p>What happens when you press Sign in.</p>
+  <ul>
+    <li><b>Your password is not stored.</b> The server keeps only a salted hash of it.</li>
+    <li><b>Guessing is limited.</b> 5 wrong tries pause sign-in for that username.</li>
+    <li><b>Forged requests are refused.</b> Each sign-in page carries its own token.</li>
+    <li><b>Sessions end by themselves</b> after a period of inactivity.</li>
+  </ul>
+  <button class="close" type="button" data-close>Close</button>
+</dialog>
+<dialog id="locked" aria-labelledby="locked-t">
+  <div class="ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44"/><circle id="arc" cx="50" cy="50" r="44" stroke-dasharray="276.5" stroke-dashoffset="0"/></svg><span id="clock" role="timer">0:00</span></div>
+  <h3 id="locked-t">Take a short break</h3>
+  <p>There were too many wrong tries for this username. You can try again when the timer ends.</p>
+  <button class="close" type="button" data-close>Close</button>
+</dialog>
+<script nonce="{{ nonce }}">{% include "login.js" %}</script>
 </body>
 </html>

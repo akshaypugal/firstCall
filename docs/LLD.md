@@ -1,4 +1,4 @@
-# GTM Studio: Low-Level Design (LLD)
+# First Call: Low-Level Design (LLD)
 
 Companion to [HLD.md](HLD.md). Describes the code as implemented in `src/`.
 

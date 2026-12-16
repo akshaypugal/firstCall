@@ -15,7 +15,7 @@ function Bars({ rows }: { rows: [string, number][] }) {
       {rows.map(([label, n]) => (
         <div key={label} className="flex items-center gap-3 text-sm">
           <span className="w-44 shrink-0 truncate capitalize text-fg-dim" title={label}>{label}</span>
-          <div className="h-2 flex-1 overflow-hidden rounded-full bg-white/5"><motion.div className="h-full rounded-full bg-gradient-to-r from-cyan to-violet" initial={{ width: 0 }} animate={{ width: `${(n / max) * 100}%` }} /></div>
+          <div className="h-2 flex-1 overflow-hidden rounded-full bg-white/5"><motion.div className="h-full rounded-full bg-cyan" initial={{ width: 0 }} animate={{ width: `${(n / max) * 100}%` }} /></div>
           <span className="w-24 text-right tabular-nums">{fmtNum(n)}</span>
         </div>
       ))}
@@ -49,7 +49,7 @@ export default function Audience() {
 
   return (
     <>
-      <PageHeader title="Audience simulation" subtitle="Who MirrorFish AI is for, and how they react. SMARTe Discover counts set the role mix; a local MiroFish swarm (50 AI personas, OpenAI + Zep) simulates their reactions." />
+      <PageHeader title="Audience simulation" subtitle="Who First Call is for, and how they react. SMARTe Discover counts set the role mix; a local MiroFish swarm (50 AI personas, OpenAI + Zep) simulates their reactions." />
       {r.loading && <div className="space-y-4"><Skeleton className="h-32" /><Skeleton className="h-64" /></div>}
       {r.error && (r.error.status === 404 ? <EmptyState title="No simulation yet">{r.error.message}</EmptyState> : <ErrorState error={r.error} onRetry={r.reload} />)}
       {sim && (

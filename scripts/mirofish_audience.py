@@ -1,4 +1,4 @@
-"""Find the audience for MirrorFish AI with SMARTe data, then simulate it with a local MiroFish engine.
+"""Find the audience for First Call with SMARTe data, then simulate it with a local MiroFish engine.
 
 1. SMARTe summary: Discover stats (counts only, no people) for the target market, by department and seniority.
 2. Seed: 50 fictional personas whose role mix follows those counts (no names, no contact data).
@@ -112,7 +112,7 @@ def personas(summary: dict) -> list[dict]:
     return out[:PERSONAS]
 
 
-PRODUCT = """MirrorFish AI (GTM Studio): a web app for account-based sellers built on SMARTe Discover, Enrich and Signals plus AI.
+PRODUCT = """First Call: a web app for account-based sellers built on SMARTe Discover, Enrich and Signals plus AI.
 Plan: plain-English ICP -> SMARTe filters, market size. Target: account scoring (ICP fit + signal heat), buying signals,
 buyer discovery at a company. Engage: an AI buyer panel picks which buyer to target and which signal links to them, then drafts a
 first message; contact details on demand. Execute: pipeline and campaign plans with a CRM CSV export (nothing is sent).
@@ -120,7 +120,7 @@ Measure: dashboard and reports. No made-up scores; every number comes from SMART
 
 
 def seed_text(summary: dict, people: list[dict]) -> str:
-    lines = ["# MirrorFish AI: 50-person target audience", "", PRODUCT, "",
+    lines = ["# First Call: 50-person target audience", "", PRODUCT, "",
              f"Market summary from SMARTe Discover (counts only, {summary['country']}): {summary['companies']:,} companies, {summary['persons']:,} people.",
              "People by department: " + ", ".join(f"{d} {n:,}" for d, n in summary["by_department"].items()) + ".",
              "People by seniority: " + ", ".join(f"{lvl} {n:,}" for lvl, n in summary["by_seniority"].items()) + ".", "",
@@ -130,7 +130,7 @@ def seed_text(summary: dict, people: list[dict]) -> str:
     return "\n".join(lines)
 
 
-REQUIREMENT = ("Simulate how each of the 50 individual personas reacts to MirrorFish AI. Predict which roles would adopt it and which "
+REQUIREMENT = ("Simulate how each of the 50 individual personas reacts to First Call. Predict which roles would adopt it and which "
                "would block it, which module wins each group (ICP and market size, account scoring, buyer panel and message, campaigns "
                "and CRM export, reports), the main objections, who would pay for it, and which first message angle works best per role.")
 
@@ -207,7 +207,7 @@ def main() -> None:
 
     print("2/6 ontology", flush=True)
     p = mf.call("POST", "/graph/ontology/generate", files=[("mirrorfish-audience.md", seed.encode("utf-8"))],
-                form={"simulation_requirement": REQUIREMENT, "project_name": "MirrorFish AI audience (50)"})
+                form={"simulation_requirement": REQUIREMENT, "project_name": "First Call audience (50)"})
     pid = p["project_id"]
     print("3/6 Zep graph", flush=True)
     t = mf.call("POST", "/graph/build", {"project_id": pid})

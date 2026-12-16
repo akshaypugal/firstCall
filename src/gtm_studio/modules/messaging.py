@@ -1,8 +1,8 @@
-"""Buyer-targeted message drafting for a saved MirrorFish analysis.
+"""Buyer-targeted message drafting for a saved First Call analysis.
 
 Who to target:
 1. The user's choice, if they picked a buyer.
-2. Otherwise a MirrorFish buyer panel: three AI panelists, each judging from one lens
+2. Otherwise a First Call buyer panel: three AI panelists, each judging from one lens
    (budget owner, internal champion, signal timing), vote for one candidate and cite a signal.
    This follows the MiroFish "System One" pattern of independent judgments combined into one
    answer. The vote counts shown to the user are real counts, not scores.
@@ -104,7 +104,7 @@ def choose_target(llm, analysis: dict, buyer_ref: str | None) -> tuple[dict, dic
             # A tie goes to the analysis's own ranking (rank 1 is best), then SMARTe order.
             order = {b["ref"]: ((b.get("ai") or {}).get("rank", 999), i) for i, b in enumerate(buyers)}
             pick = min(tied, key=lambda ref: order[ref])
-            return by_ref[pick], {"method": "mirrorfish_panel", "label": f"MirrorFish buyer panel: {tally[pick]} of {len(votes)} panelists picked this buyer",
+            return by_ref[pick], {"method": "mirrorfish_panel", "label": f"First Call buyer panel: {tally[pick]} of {len(votes)} panelists picked this buyer",
                                   "votes": votes, "tally": dict(tally)}
     ranked = [b for b in buyers if b.get("ai")]
     if ranked:

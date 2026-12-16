@@ -48,7 +48,7 @@ export function MarketSizeCard({ filters }: { filters: Filters | null }) {
             {rows.slice(0, 10).map((r) => (
               <div key={r.label} className="flex items-center gap-3 text-sm">
                 <span className="w-44 shrink-0 truncate text-fg-dim" title={r.label}>{r.label}</span>
-                <div className="h-2 flex-1 overflow-hidden rounded-full bg-white/5"><motion.div className="h-full rounded-full bg-gradient-to-r from-cyan to-violet" initial={{ width: 0 }} animate={{ width: `${(r.count / max) * 100}%` }} /></div>
+                <div className="h-2 flex-1 overflow-hidden rounded-full bg-white/5"><motion.div className="h-full rounded-full bg-cyan" initial={{ width: 0 }} animate={{ width: `${(r.count / max) * 100}%` }} /></div>
                 <span className="w-20 text-right tabular-nums">{fmtNum(r.count)}</span>
               </div>
             ))}

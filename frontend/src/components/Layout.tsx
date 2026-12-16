@@ -26,8 +26,8 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
       <div className="mb-4 flex items-center gap-3 px-2">
         <Logo className="h-9 w-9" />
         <div>
-          <div className="text-[15px] font-semibold tracking-tight">MirrorFish <span className="text-coral">AI</span></div>
-          <div className="text-[10px] uppercase tracking-[.18em] text-fg-mute">Buying intelligence</div>
+          <div className="font-display text-[26px] uppercase leading-none tracking-wide">First <span className="text-cyan">Call</span></div>
+          <div className="text-[10px] uppercase tracking-[.18em] text-fg-mute">The right account first</div>
         </div>
       </div>
       <div className="-mr-2 min-h-0 flex-1 space-y-3 overflow-y-auto pr-2">
@@ -37,10 +37,10 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
           {g.items.map((n) => (
             <NavLink key={n.to} to={n.to} end={n.to === '/'} onClick={onNavigate}
               className={({ isActive }) => clsx('group relative flex items-center gap-3 rounded-xl px-3 py-2 text-sm transition',
-                isActive ? 'bg-gradient-to-r from-coral/15 to-transparent text-fg' : 'text-fg-dim hover:bg-white/[.04] hover:text-fg')}>
+                isActive ? 'bg-white/[.06] text-fg' : 'text-fg-dim hover:bg-white/[.04] hover:text-fg')}>
               {({ isActive }) => (<>
-                {isActive && <motion.span layoutId="nav-active" className="absolute left-0 top-2 h-[calc(100%-1rem)] w-[3px] rounded-full bg-coral" />}
-                <n.icon className={clsx('h-[18px] w-[18px]', isActive ? 'text-coral' : 'text-fg-mute group-hover:text-fg-dim')} aria-hidden />
+                {isActive && <motion.span layoutId="nav-active" className="absolute left-0 top-2 h-[calc(100%-1rem)] w-[3px] bg-cyan" />}
+                <n.icon className={clsx('h-[18px] w-[18px]', isActive ? 'text-cyan' : 'text-fg-mute group-hover:text-fg-dim')} aria-hidden />
                 {n.label}
               </>)}
             </NavLink>
@@ -68,14 +68,14 @@ function Topbar({ onMenu, onSearch }: { onMenu: () => void; onSearch: () => void
   return (
     <header className="sticky top-0 z-40 flex h-16 items-center gap-3 border-b border-white/[.06] bg-ink-950/70 px-4 backdrop-blur-md lg:px-8">
       <button className="btn-ghost px-2.5 lg:hidden" onClick={onMenu} aria-label="Open menu"><Menu className="h-5 w-5" /></button>
-      <button onClick={onSearch} className="flex h-10 w-full max-w-md items-center gap-3 rounded-xl border border-white/10 bg-ink-900/70 px-3 text-left text-sm text-fg-mute hover:border-white/20">
+      <button onClick={onSearch} className="flex h-10 w-full min-w-0 max-w-md items-center gap-3 rounded-xl border border-white/10 bg-ink-900/70 px-3 text-left text-sm text-fg-mute hover:border-white/20">
         <Search className="h-4 w-4" aria-hidden /><span className="flex-1 truncate">Search or type a company domain…</span>
         <kbd className="hidden rounded border border-white/10 px-1.5 text-[10px] sm:inline">Ctrl K</kbd>
       </button>
-      <button onClick={voice.open} title="Voice command (Alt + V)" className="btn shrink-0 bg-gradient-to-r from-cyan to-violet px-3 text-ink-950 hover:brightness-110"><Mic className="h-[18px] w-[18px]" /><span className="hidden md:inline">Speak</span><span className="sr-only md:hidden">Voice command</span></button>
-      <div className="ml-auto flex items-center gap-2">
-        {session?.data_source === 'demo' && <span className="hidden rounded-full border border-violet/40 bg-violet/10 px-3 py-1 text-xs text-violet-soft md:inline">Demo data (synthetic)</span>}
-        <span className={clsx('hidden items-center gap-2 rounded-full border px-3 py-1 text-xs sm:inline-flex', session?.ai ? 'border-ok/30 bg-ok/10 text-ok' : 'border-warn/30 bg-warn/10 text-warn')}
+      <button onClick={voice.open} title="Voice command (Alt + V)" className="btn shrink-0 bg-cyan px-3 text-ink-950 hover:brightness-110"><Mic className="h-[18px] w-[18px]" /><span className="hidden md:inline">Speak</span><span className="sr-only md:hidden">Voice command</span></button>
+      <div className="ml-auto flex shrink-0 items-center gap-2">
+        {session?.data_source === 'demo' && <span className="hidden whitespace-nowrap rounded-full border border-violet/40 bg-violet/10 px-3 py-1 text-xs text-violet-soft xl:inline">Demo data (synthetic)</span>}
+        <span className={clsx('hidden items-center gap-2 whitespace-nowrap rounded-full border px-3 py-1 text-xs xl:inline-flex', session?.ai ? 'border-ok/30 bg-ok/10 text-ok' : 'border-warn/30 bg-warn/10 text-warn')}
           title={session?.ai ? `AI evaluation uses ${session.ai_model}` : 'No AI key is configured on the server'}>
           <span className={clsx('h-1.5 w-1.5 rounded-full', session?.ai ? 'bg-ok animate-pulse' : 'bg-warn')} />
           {session ? (session.ai_model === 'demo-rules' ? 'Demo evaluator (not AI)' : session.ai ? 'AI online' : 'AI not configured') : 'Checking…'}
@@ -102,7 +102,7 @@ function Topbar({ onMenu, onSearch }: { onMenu: () => void; onSearch: () => void
         </div>
         <div ref={profRef} className="relative">
           <button onClick={() => setProf((p) => !p)} className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/[.03] py-1 pl-1 pr-2 hover:bg-white/[.07]" aria-label="Profile menu">
-            <span className="grid h-8 w-8 place-items-center rounded-lg bg-gradient-to-br from-cyan to-violet text-sm font-semibold uppercase text-ink-950">{session?.user?.[0] ?? '?'}</span>
+            <span className="grid h-8 w-8 place-items-center rounded-lg bg-cyan text-sm font-semibold uppercase text-ink-950">{session?.user?.[0] ?? '?'}</span>
             <span className="hidden text-sm sm:inline">{session?.user ?? '…'}</span><ChevronDown className="h-4 w-4 text-fg-mute" />
           </button>
           <AnimatePresence>

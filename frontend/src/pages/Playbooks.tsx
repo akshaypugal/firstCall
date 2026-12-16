@@ -8,7 +8,7 @@ import { DemoNotice } from '../components/DemoNotice'
 import { PipelinePicker, Warnings, useProduct, useRun } from '../components/studio'
 import { useToast } from '../components/toast'
 import { Card, EmptyState, ErrorState, PageHeader, PriorityBadge, Skeleton, Spinner, Tag } from '../components/ui'
-import { VoiceInput, useHandoff } from '../components/voice'
+import { useHandoff } from '../components/voice'
 import { useResource } from '../hooks/useApi'
 import { copyText, timeAgo } from '../lib/format'
 
@@ -86,7 +86,7 @@ function Builder() {
         <Card hi>
           <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); void build(picked[0]) }}>
             <div><span className="label">Company</span><PipelinePicker single analysedOnly max={1} picked={picked} onChange={setPicked} /></div>
-            <div><label htmlFor="pp" className="label">What you sell</label><VoiceInput id="pp" className="input" maxLength={200} placeholder="one line" value={product} onChange={(e) => setProduct(e.target.value)} /></div>
+            <div><label htmlFor="pp" className="label">What you sell</label><input id="pp" className="input" maxLength={200} placeholder="one line" value={product} onChange={(e) => setProduct(e.target.value)} /></div>
             <button className="btn-primary" disabled={r.busy || !picked.length}>{r.busy ? <Spinner /> : <BookOpenCheck className="h-4 w-4" />}Build playbook</button>
             {r.error && <ErrorState error={r.error} title="The playbook could not be built" />}
           </form>

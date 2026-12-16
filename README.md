@@ -1,6 +1,6 @@
-# MirrorFish AI (GTM Studio)
+# First Call
 
-*Find the signal. Challenge the evidence. Discover the buyer.*
+*The right account, every morning.*
 
 **App URL:** http://172.20.35.32
 
@@ -33,7 +33,7 @@ Type "US fintech, 200 to 1,000 staff", get the market size and a list of account
 - Voice control (every stage)
   - Speak button and Alt + V on every screen: "find US fintech companies", "analyse ibm dot com", "check my pipeline for new signals"
   - Fixed rules first, AI only when no rule matches; the answer is always one of nine allowed actions
-  - A microphone in text fields for dictation, spoken replies, and a pre-call brief that can be read aloud
+  - Spoken replies, and a pre-call brief that can be read aloud
 - Account playbooks and persona messaging (Execute, Engage)
   - The strongest signal chooses the play; each top buyer gets a message and question of their own
   - 21-day checklist with owners, saved and shared by the team
@@ -57,7 +57,7 @@ Type "US fintech, 200 to 1,000 staff", get the market size and a list of account
   - Company list in LinkedIn's column layout, job titles to aim at and three ads to start from
 - Pre-call brief and first message (Engage)
   - Summary, why now, talking points, questions, objections and buying-committee job titles
-  - First message in three tones; the MirrorFish panel (three AI votes) can choose who to write to
+  - First message in three tones; the First Call panel (three AI votes) can choose who to write to
 - Opportunity pipeline and reports (Execute, Measure)
   - Five-stage pipeline with drag and drop, priority and notes; KPIs and trends counted from stored analyses
 
@@ -65,7 +65,7 @@ Nothing in the app sends messages, publishes ads or writes to a CRM.
 
 ## Audience simulation (MiroFish)
 
-Who is MirrorFish AI for? `scripts/mirofish_audience.py` answers it in two steps and the **Audience Simulation** screen shows the result:
+Who is First Call for? `scripts/mirofish_audience.py` answers it in two steps and the **Audience Simulation** screen shows the result:
 
 1. **Real market counts from SMARTe.** Discover stats for the target market, by department and seniority. These are counts only, with no people records.
 2. **A 50-persona swarm simulation.** The counts set the role mix of 50 fictional personas (sales-weighted, plus 5 judges). A local [MiroFish](https://github.com/666ghj/MiroFish) engine builds a Zep knowledge graph, generates the agent profiles, simulates their reactions for a few rounds and writes a report: who adopts, who blocks, which module wins each group, and which message angle works.
@@ -110,7 +110,7 @@ Local development uses clearly labelled demo data: `python scripts/dev.py`, then
 The React front end lives in `frontend/` and is built into `src/gtm_studio/static/mf/`, which is committed, so the server needs no Node.js. For live reload while developing, keep `scripts/dev.py` running and start `cd frontend && npm run dev`, then open http://127.0.0.1:5173. After changing it: `cd frontend && npm ci && npm run build`.
 
 ## How to test
-`pytest` (back end, 279 tests) and `cd frontend && npm run typecheck`.
+`pytest` (back end, 293 tests) and `cd frontend && npm run typecheck`.
 
 ## Architecture
 Browser (React + TypeScript + Tailwind, three.js core, Recharts, React Flow; no keys) -> Flask back end (login, CSRF, rate limits, input validation, SQLite for analyses, pipeline and jobs) -> SMARTe Discover / Enrich / Signals / Buying Group and OpenAI (server-side only). Buyer analyses run as background jobs the page polls. See `docs/INTEGRATION_MAP.md`, `docs/HLD.md` and `docs/LLD.md`.
@@ -119,7 +119,7 @@ Browser (React + TypeScript + Tailwind, three.js core, Recharts, React Flow; no 
 - Login required on every page and endpoint except `GET /health`
 - Keys only in environment variables (.env on the server, never committed)
 - No names, emails or phone numbers stored or committed: "Reveal contact" shows one person's details to the signed-in user only (40 an hour), and the database holds company facts, public signal headlines, titles, AI text and pipeline notes
-- Passwords are stored as salted hashes; logins are throttled; sessions are signed, HttpOnly and SameSite
+- Passwords are stored as salted hashes; logins are throttled; the sign-in page shows tries left and a lockout countdown, and runs only its own script (single-use CSP nonce); sessions are signed, HttpOnly and SameSite
 - CSRF token and same-origin check on every state-changing request; strict Content-Security-Policy
 - A CRM file uploaded for checking is read in memory and never stored; only company names and websites of the chosen rows are sent to SMARTe
 - Speech is turned into text by the browser (Chrome and Edge may use their maker's speech service); the app receives only the text

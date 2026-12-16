@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="csrf" content="{{ csrf }}">
 <meta name="demo" content="{{ 'yes' if demo else 'no' }}">
-<title>GTM Studio</title>
+<title>First Call</title>
 <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
 </head>
 <body>
 {% if demo %}<div class="banner" role="status">Demo data: placeholder companies, not SMARTe results. This server is running in development mode.</div>{% endif %}
 <header class="top">
-  <div class="brand">GTM <span>Studio</span></div>
+  <div class="brand">First <span>Call</span></div>
   <div class="who"><span>{{ user }}</span><button id="logout" class="link" type="button">Sign out</button></div>
 </header>
 

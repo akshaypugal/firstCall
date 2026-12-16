@@ -122,7 +122,7 @@ function ArenaView({ a }: { a: Analysis }) {
               <tbody>{signalRows.map(({ s, cited }) => (
                 <tr key={s.ref} className="border-t border-white/[.05]">
                   <td className="max-w-[340px] py-2 pr-3"><span className="font-mono text-cyan-soft">{s.ref}</span> <span className="text-fg-dim">{s.title}</span></td>
-                  {evaluated.map((b) => <td key={b.ref} className="px-2 py-2 text-center">{cited.has(b.ref) ? <span className="inline-block h-3 w-3 rounded-full bg-cyan shadow-[0_0_8px_#22d3ee]" aria-label="cited" /> : <span className="inline-block h-3 w-3 rounded-full border border-white/10" aria-label="not cited" />}</td>)}
+                  {evaluated.map((b) => <td key={b.ref} className="px-2 py-2 text-center">{cited.has(b.ref) ? <span className="inline-block h-3 w-3 rounded-full bg-cyan shadow-[0_0_8px_#ffcf3a]" aria-label="cited" /> : <span className="inline-block h-3 w-3 rounded-full border border-white/10" aria-label="not cited" />}</td>)}
                 </tr>))}</tbody>
             </table>
           </div>

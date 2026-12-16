@@ -71,7 +71,7 @@ def test_login_success_opens_the_app(authed):
     resp = authed.get("/")
     assert resp.status_code == 200
     body = resp.get_data(as_text=True)
-    # The MirrorFish app shell when it is built, otherwise the classic page; both carry the CSRF token.
+    # The First Call app shell when it is built, otherwise the classic page; both carry the CSRF token.
     assert 'id="root"' in body or "Describe your ideal customer" in body
     assert 'name="csrf"' in body
     classic = authed.get("/classic")
@@ -165,3 +165,54 @@ def test_app_page_loads_every_stylesheet_of_the_build(authed):
 def test_auth_check_tells_nginx_whether_the_user_is_signed_in(client, authed, app):
     assert app.test_client().get("/auth-check").status_code == 401
     assert authed.get("/auth-check").status_code == 204
+
+
+# ---- The interactive sign-in page ---------------------------------------------------------------
+def _sign_in(client, password, username=TEST_USER, token=None):
+    data = {"username": username, "password": password, "csrf_token": token or _login_token(client)}
+    return client.post("/login", data=data, headers={"Accept": "application/json"})
+
+
+def test_script_sign_in_answers_json_and_opens_a_session(client):
+    resp = _sign_in(client, TEST_PASSWORD)
+    assert resp.status_code == 200 and resp.get_json() == {"ok": True}
+    assert client.get("/api/session").get_json()["user"] == TEST_USER
+
+
+@pytest.mark.edge
+@pytest.mark.parametrize("username", [TEST_USER, "no-such-user"])
+def test_wrong_tries_count_down_then_lock_without_revealing_who_exists(client, username):
+    answers = [_sign_in(client, "bad", username).get_json() for _ in range(5)]
+    assert [a["attempts_left"] for a in answers] == [4, 3, 2, 1, 0]
+    assert {a["message"] for a in answers} == {"Wrong username or password."}
+    assert [bool(a["retry_after"]) for a in answers] == [False, False, False, False, True]
+    blocked = _sign_in(client, TEST_PASSWORD, username)
+    assert blocked.status_code == 429 and 0 < blocked.get_json()["retry_after"] <= 301
+
+
+@pytest.mark.edge
+def test_expired_page_gets_a_new_token_that_works(client):
+    client.get("/login")
+    first = _sign_in(client, TEST_PASSWORD, token="old")
+    assert (first.status_code, first.get_json()["code"]) == (400, "expired")
+    assert _sign_in(client, TEST_PASSWORD, token=first.get_json()["csrf"]).get_json() == {"ok": True}
+
+
+@pytest.mark.edge
+def test_sign_in_page_runs_only_its_own_script_and_a_new_nonce_each_time(client, authed):
+    nonces = set()
+    for _ in range(2):
+        resp = client.get("/login")
+        page, policy = resp.get_data(as_text=True), resp.headers["Content-Security-Policy"]
+        nonce = page.split('<script nonce="')[1].split('"')[0]
+        assert f"script-src 'nonce-{nonce}'" in policy and page.count("<script") == 1
+        assert "src=" not in page and "unsafe-inline" not in policy.split("script-src")[1].split(";")[0]
+        nonces.add(nonce)
+    assert len(nonces) == 2
+    assert "nonce" not in authed.get("/").headers["Content-Security-Policy"]
+
+
+@pytest.mark.edge
+def test_error_text_and_input_are_never_echoed_as_html(client):
+    page = client.post("/login", data={"username": "<img src=x>", "password": "bad", "csrf_token": _login_token(client)}).get_data(as_text=True)
+    assert "<img" not in page and "Wrong username or password." in page

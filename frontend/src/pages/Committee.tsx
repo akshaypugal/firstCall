@@ -9,9 +9,9 @@ import { Card, ErrorState, Notice, PageHeader, PriorityBadge, Skeleton, Tag } fr
 import { fmtDate, humanRole } from '../lib/format'
 
 const ROLE_ORDER = ['economic_buyer', 'decision_maker', 'technical_evaluator', 'business_champion', 'influencer', 'end_user', 'unclear']
-const PRI_COLOR = { high: '#ff6b4a', medium: '#fbbf24', low: '#6f7b9b' } as const
+const PRI_COLOR = { high: '#ff4d3d', medium: '#ff9f43', low: '#a89585' } as const
 
-const box = (border: string, bg = 'rgba(15,22,40,.92)') => ({ background: bg, border: `1px solid ${border}`, borderRadius: 14, color: '#e6ebf7', fontSize: 12, padding: 10, width: 190 })
+const box = (border: string, bg = 'rgba(31,9,11,.92)') => ({ background: bg, border: `1px solid ${border}`, borderRadius: 14, color: '#f5efd6', fontSize: 12, padding: 10, width: 190 })
 
 function build(a: Analysis, useAI: boolean) {
   const groupOf = (b: Buyer) => (useAI && b.ai ? b.ai.role : b.function || 'Function not provided')
@@ -20,15 +20,15 @@ function build(a: Analysis, useAI: boolean) {
   const edges: Edge[] = []
   const colW = 230
   const totalW = Math.max(groups.length, 1) * colW
-  nodes.push({ id: 'company', position: { x: totalW / 2 - 110, y: 0 }, data: { label: <div><div className="text-[10px] uppercase tracking-wider text-cyan-soft">Company</div><div className="text-sm font-semibold">{a.company.name || a.domain}</div></div> }, style: { ...box('#22d3ee', 'rgba(8,47,73,.6)'), width: 220 }, draggable: false })
+  nodes.push({ id: 'company', position: { x: totalW / 2 - 110, y: 0 }, data: { label: <div><div className="text-[10px] uppercase tracking-wider text-cyan-soft">Company</div><div className="text-sm font-semibold">{a.company.name || a.domain}</div></div> }, style: { ...box('#ffcf3a', 'rgba(70,46,8,.6)'), width: 220 }, draggable: false })
   groups.forEach((g, gi) => {
     const gx = gi * colW
-    nodes.push({ id: `g-${g}`, position: { x: gx, y: 130 }, data: { label: <div className="text-center font-medium capitalize">{useAI ? humanRole(g) : g}</div> }, style: box('#8b5cf6', 'rgba(76,29,149,.25)') })
-    edges.push({ id: `e-c-${g}`, source: 'company', target: `g-${g}`, style: { stroke: '#8b5cf6', strokeOpacity: 0.5 } })
+    nodes.push({ id: `g-${g}`, position: { x: gx, y: 130 }, data: { label: <div className="text-center font-medium capitalize">{useAI ? humanRole(g) : g}</div> }, style: box('#c7b59b', 'rgba(92,20,28,.25)') })
+    edges.push({ id: `e-c-${g}`, source: 'company', target: `g-${g}`, style: { stroke: '#c7b59b', strokeOpacity: 0.5 } })
     a.buyers.filter((b) => groupOf(b) === g).forEach((b, bi) => {
-      const color = b.ai ? PRI_COLOR[b.ai.priority] : '#3b4b72'
+      const color = b.ai ? PRI_COLOR[b.ai.priority] : '#7a343b'
       nodes.push({ id: b.ref, position: { x: gx, y: 240 + bi * 92 }, data: { label: <div><div className="font-medium leading-tight">{b.title ?? b.ref}</div><div className="mt-1 text-[10px] text-fg-mute">{[b.level, b.ai && `#${b.ai.rank} · ${b.ai.priority}`].filter(Boolean).join(' · ')}</div></div> }, style: { ...box(color), boxShadow: b.ai?.priority === 'high' ? `0 0 24px -6px ${color}` : undefined } })
-      edges.push({ id: `e-${g}-${b.ref}`, source: `g-${g}`, target: b.ref, style: { stroke: '#2a3858' } })
+      edges.push({ id: `e-${g}-${b.ref}`, source: `g-${g}`, target: b.ref, style: { stroke: '#562026' } })
     })
   })
   const maxRows = Math.max(1, ...groups.map((g) => a.buyers.filter((b) => groupOf(b) === g).length))
@@ -37,9 +37,9 @@ function build(a: Analysis, useAI: boolean) {
   const sigs = a.signals.filter((s) => cited.has(s.ref))
   sigs.forEach((s, i) => {
     const per = Math.max(1, Math.ceil(totalW / 230))
-    nodes.push({ id: `s-${s.ref}`, position: { x: (i % per) * 230, y: sy + Math.floor(i / per) * 100 }, data: { label: <div><div className="text-[10px] text-cyan-soft">{s.ref} · {s.category ?? 'Signal'}</div><div className="line-clamp-3 leading-tight">{s.title}</div></div> }, style: box('rgba(34,211,238,.5)', 'rgba(8,47,73,.45)') })
+    nodes.push({ id: `s-${s.ref}`, position: { x: (i % per) * 230, y: sy + Math.floor(i / per) * 100 }, data: { label: <div><div className="text-[10px] text-cyan-soft">{s.ref} · {s.category ?? 'Signal'}</div><div className="line-clamp-3 leading-tight">{s.title}</div></div> }, style: box('rgba(255,207,58,.5)', 'rgba(70,46,8,.45)') })
   })
-  a.buyers.forEach((b) => b.ai?.supporting_signals.forEach((ref) => edges.push({ id: `e-${b.ref}-${ref}`, source: b.ref, target: `s-${ref}`, animated: true, style: { stroke: '#22d3ee', strokeOpacity: 0.55 } })))
+  a.buyers.forEach((b) => b.ai?.supporting_signals.forEach((ref) => edges.push({ id: `e-${b.ref}-${ref}`, source: b.ref, target: `s-${ref}`, animated: true, style: { stroke: '#ffcf3a', strokeOpacity: 0.55 } })))
   return { nodes, edges, groups }
 }
 
@@ -58,7 +58,7 @@ function CommitteeView({ a }: { a: Analysis }) {
         <Card className="h-[640px] p-0">
           {a.buyers.length === 0 ? <p className="p-6 text-sm text-fg-mute">No buyers in this analysis.</p> : (
             <ReactFlow nodes={nodes} edges={edges} fitView minZoom={0.2} proOptions={{ hideAttribution: true }} onNodeClick={(_, n) => setSel(n.id)} nodesConnectable={false} colorMode="dark">
-              <Background color="#1c2742" gap={28} />
+              <Background color="#3b1418" gap={28} />
               <Controls showInteractive={false} />
             </ReactFlow>
           )}

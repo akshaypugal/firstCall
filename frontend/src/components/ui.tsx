@@ -24,11 +24,11 @@ export function PageHeader({ title, subtitle, actions }: { title: string; subtit
 }
 
 export function Stat({ label, value, hint, accent = 'cyan', loading }: { label: string; value: ReactNode; hint?: string; accent?: 'cyan' | 'coral' | 'violet'; loading?: boolean }) {
-  const color = { cyan: 'text-cyan-soft', coral: 'text-coral-soft', violet: 'text-violet-soft' }[accent]
+  const color = { cyan: 'text-fg', coral: 'text-coral-soft', violet: 'text-violet-soft' }[accent]
   return (
     <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="glass p-4">
       <div className="text-xs uppercase tracking-wider text-fg-mute">{label}</div>
-      {loading ? <Skeleton className="mt-3 h-8 w-20" /> : <div className={clsx('mt-1 text-3xl font-semibold tabular-nums', color)}>{value}</div>}
+      {loading ? <Skeleton className="mt-3 h-8 w-20" /> : <div className={clsx('mt-2 font-display text-5xl leading-none tracking-wide', color)}>{value}</div>}
       {hint && <div className="mt-1 text-xs text-fg-mute">{hint}</div>}
     </motion.div>
   )

@@ -1,4 +1,4 @@
-"""MirrorFish backend: signals proxy, buyer analysis, history, pipeline and dashboard numbers.
+"""First Call backend: signals proxy, buyer analysis, history, pipeline and dashboard numbers.
 
 All data here is placeholder data (example.com companies, job titles only). No names or contacts.
 """

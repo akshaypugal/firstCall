@@ -184,7 +184,7 @@ def test_enrich_limits_rows_and_reports_unknown_companies(authed):
 # ---- Voice commands ---------------------------------------------------------------------------------------------------
 @pytest.mark.parametrize("said, action, path, params", [
     ("Find US fintech companies with 200 to 1,000 employees.", "search", "/discover", {"text": "US fintech companies with 200 to 1,000 employees"}),
-    ("Hey MirrorFish, analyse northwind dot example dot com", "analyse", None, {"domain": NORTHWIND}),
+    ("Hey First Call, analyse northwind dot example dot com", "analyse", None, {"domain": NORTHWIND}),
     ("who are the buyers at Cinder Security (demo)?", "analyse", None, {"domain": CINDER}),
     ("Show me the latest signals for northwind.example.com", "signals", "/signals", {"domain": NORTHWIND}),
     ("prepare a pre-call brief for northwind.example.com", "brief", "/brief", {"domain": NORTHWIND}),

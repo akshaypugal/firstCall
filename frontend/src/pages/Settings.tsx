@@ -50,7 +50,7 @@ export default function Settings() {
             <input type="checkbox" className="h-5 w-5 accent-coral" checked={core3d} onChange={(e) => { setCore3d(e.target.checked); prefs.set3d(e.target.checked) }} />
           </label>
           <h2 className="mb-2 mt-6 font-medium">Voice</h2>
-          <ul><Row label="Microphone" ok={!mic} detail={mic ?? 'Ready. Press Alt + V on any screen, or use the microphone inside a text field.'} /></ul>
+          <ul><Row label="Microphone" ok={!mic} detail={mic ?? 'Ready. Use the Speak button at the top of any screen, or press Alt + V.'} /></ul>
           <label className="mt-2 flex items-center justify-between gap-4 text-sm">Language you speak
             <select className="input w-44" value={lang} onChange={(e) => { setLang(e.target.value); localStorage.setItem('mf.lang', e.target.value) }}>{LANGS.map((l) => <option key={l.v} value={l.v}>{l.l}</option>)}</select></label>
           <label className="mt-3 flex items-center justify-between gap-4 text-sm">Spoken replies

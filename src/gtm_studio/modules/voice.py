@@ -64,10 +64,10 @@ Use "none" if the sentence asks for anything else."""
 
 
 def normalise(raw: str) -> str:
-    """Cleans up dictation: 'Hey MirrorFish, analyse IBM dot com.' -> 'analyse IBM.com'."""
+    """Cleans up dictation: 'Hey First Call, analyse IBM dot com.' -> 'analyse IBM.com'."""
     said = re.sub(r"\s+", " ", raw).strip(" .!?,")
     said = re.sub(r"\s+(?:dot|point)\s+(?=[a-z]{2,12}\b)", ".", said, flags=re.I)
-    return re.sub(r"^(?:(?:hey|hi|ok|okay|please|mirror ?fish|can you|could you|i want to|i want you to|let'?s)[, ]+)+", "", said, flags=re.I)
+    return re.sub(r"^(?:(?:hey|hi|ok|okay|please|first ?call|can you|could you|i want to|i want you to|let'?s)[, ]+)+", "", said, flags=re.I)
 
 
 def _match(said: str) -> tuple[str, str] | None:

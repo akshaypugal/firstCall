@@ -6,7 +6,7 @@ import { useAnalysis } from '../components/analysis'
 import { DemoNotice } from '../components/DemoNotice'
 import { AccountScores, MarketSizeCard } from '../components/MarketAndScore'
 import { Card, EmptyState, ErrorState, Notice, PageHeader, Skeleton, Spinner, Tag } from '../components/ui'
-import { VoiceArea, useHandoff } from '../components/voice'
+import { useHandoff } from '../components/voice'
 import { filterText, fmtNum } from '../lib/format'
 
 const EXAMPLES = ['Fintech companies in the United States with 200 to 1000 employees', 'Healthcare software firms in the UK using Salesforce', 'Cybersecurity SaaS companies that raised a Series B']
@@ -83,7 +83,7 @@ export default function Discover() {
       <Card hi className="mb-5">
         <form onSubmit={(e) => { e.preventDefault(); void doParse() }} className="flex flex-col gap-3">
           <label htmlFor="icp" className="label">Ideal customer profile</label>
-          <VoiceArea id="icp" rows={2} maxLength={600} className="input resize-none text-base" placeholder="e.g. Fintech companies in the United States with 200 to 1000 employees" value={text} onChange={(e) => setText(e.target.value)}
+          <textarea id="icp" rows={2} maxLength={600} className="input resize-none text-base" placeholder="e.g. Fintech companies in the United States with 200 to 1000 employees" value={text} onChange={(e) => setText(e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void doParse() } }} />
           <div className="flex flex-wrap items-center gap-2">
             <button className="btn-primary" disabled={parsing || text.trim().length < 3}>{parsing ? <Spinner /> : <Wand2 className="h-4 w-4" />}Build filters and search</button>

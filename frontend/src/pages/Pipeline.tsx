@@ -10,7 +10,6 @@ import { useToast } from '../components/toast'
 import { Card, EmptyState, ErrorState, PageHeader, PriorityBadge, Skeleton } from '../components/ui'
 import { useResource } from '../hooks/useApi'
 import { cleanDomain, stageLabel, timeAgo } from '../lib/format'
-import { VoiceArea, VoiceInput } from '../components/voice'
 
 const STAGE_TONE: Record<Stage, string> = { discovered: 'from-fg-mute/40', review: 'from-cyan/50', qualified: 'from-violet/60', priority_buyer: 'from-coral/60', ready_for_sales: 'from-ok/60' }
 
@@ -35,7 +34,7 @@ function CardView({ c, onChange, onRemove }: { c: PipelineCard; onChange: (patch
         <select id={`pr-${c.domain}`} className="input py-1 text-xs" value={c.priority} onChange={(e) => onChange({ priority: e.target.value as Priority })}>{(['high', 'medium', 'low'] as const).map((p) => <option key={p} value={p}>{p}</option>)}</select>
       </div>
       <label className="sr-only" htmlFor={`n-${c.domain}`}>Notes</label>
-      <VoiceArea id={`n-${c.domain}`} rows={2} maxLength={2000} placeholder="Notes (saved when you click away)" className="input mt-2 resize-none py-1.5 text-xs" value={notes} onChange={(e) => setNotes(e.target.value)} onBlur={() => notes !== c.notes && onChange({ notes })} />
+      <textarea id={`n-${c.domain}`} rows={2} maxLength={2000} placeholder="Notes (saved when you click away)" className="input mt-2 resize-none py-1.5 text-xs" value={notes} onChange={(e) => setNotes(e.target.value)} onBlur={() => notes !== c.notes && onChange({ notes })} />
       <div className="mt-2 flex items-center justify-between">
         {c.analysis_id ? <Link to={`/buyers/${c.analysis_id}`} className="inline-flex items-center gap-1 text-xs text-cyan hover:underline"><ExternalLink className="h-3 w-3" />Latest analysis</Link> : <span className="text-xs text-fg-mute">Not analysed yet</span>}
         <button onClick={onRemove} aria-label={`Remove ${c.domain}`} className="text-fg-mute hover:text-bad"><Trash2 className="h-4 w-4" /></button>
@@ -77,7 +76,7 @@ export default function Pipeline() {
   return (
     <>
       <PageHeader title="Opportunity pipeline" subtitle="Companies move here when they are analysed. Stage, priority and notes are saved on the server and shared by everyone using this workspace."
-        actions={<form onSubmit={add} className="flex gap-2"><label htmlFor="add" className="sr-only">Add company domain</label><VoiceInput id="add" spoken="domain" className="input" placeholder="Add by domain" value={domain} onChange={(e) => setDomain(e.target.value)} /><button className="btn-ghost"><Plus className="h-4 w-4" />Add</button></form>} />
+        actions={<form onSubmit={add} className="flex gap-2"><label htmlFor="add" className="sr-only">Add company domain</label><input id="add" className="input" placeholder="Add by domain" value={domain} onChange={(e) => setDomain(e.target.value)} /><button className="btn-ghost"><Plus className="h-4 w-4" />Add</button></form>} />
       <DemoNotice />
       {r.error && <ErrorState error={r.error} onRetry={r.reload} />}
       {r.loading && !r.data && <div className="grid gap-4 md:grid-cols-5">{STAGES.map((s) => <Skeleton key={s} className="h-72" />)}</div>}

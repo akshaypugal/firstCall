@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { ArrowUpRight, Building2, Clock, Mic, Radar, UserSearch } from 'lucide-react'
+import { ArrowUpRight, Building2, Clock, Radar, UserSearch } from 'lucide-react'
 import { api } from '../api/client'
 import { STAGES, type Overview as OverviewData } from '../api/types'
 import { useAnalysis } from '../components/analysis'
@@ -9,13 +9,11 @@ import { DemoNotice } from '../components/DemoNotice'
 import { NAV_GROUPS } from '../components/nav'
 import { QuickAnalyse } from '../components/QuickAnalyse'
 import { Card, EmptyState, ErrorState, PageHeader, Skeleton, Stat, Tag } from '../components/ui'
-import { useVoice } from '../components/voice'
 import { useResource } from '../hooks/useApi'
 import { fmtNum, stageLabel, timeAgo } from '../lib/format'
 
 export default function Overview() {
   const { active } = useAnalysis()
-  const voice = useVoice()
   const jobDone = active?.job?.status
   const r = useResource<OverviewData>((s) => api.get('/api/overview', s), [jobDone])
   const k = r.data?.kpis
@@ -34,11 +32,11 @@ export default function Overview() {
           <div className="grid-bg absolute inset-0 opacity-40" aria-hidden />
           <div className="relative flex items-start justify-between p-5">
             <div>
-              <div className="text-xs uppercase tracking-[.2em] text-cyan-soft">MirrorFish intelligence core</div>
-              <div className="mt-1 text-lg font-semibold">{running ? `Analysing ${active?.label}…` : 'Find the signal. Challenge the evidence. Discover the buyer.'}</div>
+              <div className="text-xs uppercase tracking-[.2em] text-cyan-soft">First Call intelligence core</div>
+              <div className="mt-2 max-w-xl font-display text-5xl uppercase leading-[.88] sm:text-7xl">{running ? `Analysing ${active?.label}…` : <>The right account, <span className="text-cyan">every morning.</span></>}</div>
             </div>
           </div>
-          <div className="relative h-[300px] sm:h-[360px]">
+          <div className="relative -mt-10 h-[300px] sm:-mt-24 sm:h-[360px]">
             <CoreStage signals={k?.signals_detected ?? 0} buyers={k?.buyers_identified ?? 0} companies={k?.companies_analysed ?? 0} active={running} />
           </div>
           <div className="relative flex flex-wrap gap-4 border-t border-white/[.06] px-5 py-3 text-xs text-fg-dim">
@@ -62,7 +60,7 @@ export default function Overview() {
               {STAGES.map((s) => (
                 <div key={s} className="flex items-center gap-3 text-xs">
                   <span className="w-28 shrink-0 text-fg-dim">{stageLabel(s)}</span>
-                  <div className="h-2 flex-1 overflow-hidden rounded-full bg-white/5"><motion.div className="h-full rounded-full bg-gradient-to-r from-cyan to-violet" initial={{ width: 0 }} animate={{ width: `${((r.data?.pipeline[s] ?? 0) / maxStage) * 100}%` }} /></div>
+                  <div className="h-2 flex-1 overflow-hidden rounded-full bg-white/5"><motion.div className="h-full rounded-full bg-cyan" initial={{ width: 0 }} animate={{ width: `${((r.data?.pipeline[s] ?? 0) / maxStage) * 100}%` }} /></div>
                   <span className="w-6 text-right tabular-nums">{r.data?.pipeline[s] ?? 0}</span>
                 </div>
               ))}
@@ -73,8 +71,7 @@ export default function Overview() {
 
       <Card className="mt-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <div><h2 className="text-lg font-semibold">From plan to proof, in one workspace</h2><p className="muted">Pick a step, or just say it: “find US fintech companies”, “brief me on ibm dot com”, “check my pipeline for new signals”.</p></div>
-          <button className="btn bg-gradient-to-r from-cyan to-violet text-ink-950 hover:brightness-110" onClick={voice.open}><Mic className="h-4 w-4" />Speak a command</button>
+          <div><h2 className="text-lg font-semibold">From plan to proof, in one workspace</h2><p className="muted">Pick a step, or press Speak and say it: “find US fintech companies”, “brief me on ibm dot com”, “check my pipeline for new signals”.</p></div>
         </div>
         <ol className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
           {NAV_GROUPS.filter((g) => g.stage).map((g, i) => (

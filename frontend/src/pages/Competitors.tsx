@@ -5,7 +5,7 @@ import type { CompetitorResult, Filters } from '../api/types'
 import { DemoNotice } from '../components/DemoNotice'
 import { Bars, CompanyTable, Outcome, Warnings, readMarket, useProduct, useRun } from '../components/studio'
 import { Card, EmptyState, PageHeader, Spinner, Tag } from '../components/ui'
-import { VoiceInput, useHandoff } from '../components/voice'
+import { useHandoff } from '../components/voice'
 import { fmtNum } from '../lib/format'
 
 export default function Competitors() {
@@ -33,9 +33,9 @@ export default function Competitors() {
       <DemoNotice />
       <Card hi className="mb-5">
         <form className="grid gap-4 md:grid-cols-3" onSubmit={(e) => { e.preventDefault(); void run(name) }}>
-          <div><label htmlFor="comp" className="label">Competing product or vendor</label><VoiceInput id="comp" className="input" maxLength={80} placeholder="e.g. HubSpot" value={name} onChange={(e) => setName(e.target.value)} /></div>
-          <div><label htmlFor="mkt" className="label">Market (optional)</label><VoiceInput id="mkt" className="input" maxLength={600} placeholder="e.g. US software companies" value={market} onChange={(e) => setMarket(e.target.value)} /></div>
-          <div><label htmlFor="prod" className="label">What you sell</label><VoiceInput id="prod" className="input" maxLength={200} placeholder="one line" value={product} onChange={(e) => setProduct(e.target.value)} /></div>
+          <div><label htmlFor="comp" className="label">Competing product or vendor</label><input id="comp" className="input" maxLength={80} placeholder="e.g. HubSpot" value={name} onChange={(e) => setName(e.target.value)} /></div>
+          <div><label htmlFor="mkt" className="label">Market (optional)</label><input id="mkt" className="input" maxLength={600} placeholder="e.g. US software companies" value={market} onChange={(e) => setMarket(e.target.value)} /></div>
+          <div><label htmlFor="prod" className="label">What you sell</label><input id="prod" className="input" maxLength={200} placeholder="one line" value={product} onChange={(e) => setProduct(e.target.value)} /></div>
           <div className="md:col-span-3"><button className="btn-primary" disabled={r.busy || name.trim().length < 2}>{r.busy ? <Spinner /> : <Swords className="h-4 w-4" />}Find their customers</button></div>
         </form>
       </Card>

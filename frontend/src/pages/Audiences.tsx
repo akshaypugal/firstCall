@@ -5,7 +5,6 @@ import type { Audience } from '../api/types'
 import { DemoNotice } from '../components/DemoNotice'
 import { Outcome, PipelinePicker, Warnings, readMarket, useProduct, useRun } from '../components/studio'
 import { Card, EmptyState, PageHeader, Segmented, Spinner, Tag } from '../components/ui'
-import { VoiceArea, VoiceInput } from '../components/voice'
 import { download } from '../lib/format'
 
 export default function Audiences() {
@@ -25,8 +24,8 @@ export default function Audiences() {
           <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); void run() }}>
             <Segmented value={from} onChange={setFrom} options={[{ value: 'pipeline', label: 'From the pipeline' }, { value: 'market', label: 'From a description' }]} />
             {from === 'pipeline' ? <PipelinePicker max={25} picked={picked} onChange={setPicked} />
-              : <div><label htmlFor="am" className="label">Who should see the ads?</label><VoiceArea id="am" rows={3} maxLength={600} className="input resize-none" placeholder="e.g. US fintech companies with 200 to 1,000 employees" value={market} onChange={(e) => setMarket(e.target.value)} /></div>}
-            <div><label htmlFor="ap" className="label">What you sell</label><VoiceInput id="ap" className="input" maxLength={120} placeholder="one line" value={product} onChange={(e) => setProduct(e.target.value)} /></div>
+              : <div><label htmlFor="am" className="label">Who should see the ads?</label><textarea id="am" rows={3} maxLength={600} className="input resize-none" placeholder="e.g. US fintech companies with 200 to 1,000 employees" value={market} onChange={(e) => setMarket(e.target.value)} /></div>}
+            <div><label htmlFor="ap" className="label">What you sell</label><input id="ap" className="input" maxLength={120} placeholder="one line" value={product} onChange={(e) => setProduct(e.target.value)} /></div>
             <button className="btn-primary" disabled={r.busy || (from === 'pipeline' ? !picked.length : market.trim().length < 3)}>{r.busy ? <Spinner /> : <Target className="h-4 w-4" />}Build audience</button>
           </form>
         </Card>
