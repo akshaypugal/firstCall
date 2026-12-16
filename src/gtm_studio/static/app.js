@@ -262,8 +262,21 @@ function renderBrief(out) {
   box.hidden = false;
 }
 
+// Browsers hide navigator.clipboard on plain http:// pages, so fall back to a hidden text box.
+function copyFallback(text) {
+  const box = document.createElement("textarea");
+  box.value = text;
+  box.readOnly = true;
+  box.className = "copy-box";
+  document.body.appendChild(box);
+  box.select();
+  try { return document.execCommand("copy"); } catch (_) { return false; } finally { box.remove(); }
+}
+
 async function copy(text) {
-  try { await navigator.clipboard.writeText(text); say($("engage-status"), "", "Copied."); } catch (_) { say($("engage-status"), "warn", "Could not copy. Select the text and copy it by hand."); }
+  let ok;
+  try { await navigator.clipboard.writeText(text); ok = true; } catch (_) { ok = copyFallback(text); }
+  if (ok) say($("engage-status"), "", "Copied."); else say($("engage-status"), "warn", "Could not copy. Select the text and copy it by hand.");
 }
 
 async function makeBrief() {

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import hmac
+import re
 import secrets
 from pathlib import Path
 
@@ -10,10 +11,18 @@ from flask import Blueprint, current_app, jsonify, redirect, render_template, re
 from .auth import verify_login
 
 web = Blueprint("web", __name__)
+_STYLESHEET = re.compile(r'<link rel="stylesheet"[^>]*href="(/static/mf/[^"]+)"')
 
 
 def _svc():
     return current_app.extensions["gtm"]
+
+
+def _login_token() -> str:
+    """One token per signed-out session, so a second tab or a background request cannot expire an open form."""
+    if not session.get("csrf_login"):
+        session["csrf_login"] = secrets.token_urlsafe(16)
+    return session["csrf_login"]
 
 
 @web.get("/health")
@@ -34,10 +43,7 @@ def login():
     if request.method == "GET":
         if session.get("user") in svc.cfg.users:
             return redirect(url_for("web.index"))
-        # Keep the current token: a second load (favicon redirect, another tab) must not expire an open form.
-        if not session.get("csrf_login"):
-            session["csrf_login"] = secrets.token_urlsafe(16)
-        return render_template("login.html", csrf=session["csrf_login"], error=None)
+        return render_template("login.html", csrf=_login_token(), error=None)
 
     ip = request.remote_addr or "?"
     username = (request.form.get("username") or "").strip()[:64]
@@ -47,8 +53,7 @@ def login():
     key = f"{ip}|{username.lower()}"
 
     def page(message: str, status: int):
-        session["csrf_login"] = secrets.token_urlsafe(16)
-        return render_template("login.html", csrf=session["csrf_login"], error=message), status
+        return render_template("login.html", csrf=_login_token(), error=message), status
 
     if not expected or not hmac.compare_digest(token, expected):
         return page("Your sign-in page expired. Please try again.", 400)
@@ -76,12 +81,13 @@ def logout():
 @web.get("/")
 def index():
     """MirrorFish single-page app (built from frontend/ into static/mf). Falls back to the classic page if it is not built."""
-    svc = _svc()
-    entry = Path(current_app.static_folder) / "mf" / "assets" / "app.js"
-    if entry.is_file():
-        # Cache-bust on the build itself, not just the commit: a rebuild must never serve a cached
-        # app.js that points at chunk files the new build deleted.
-        return render_template("spa.html", csrf=session["csrf"], version=f"{svc.cfg.commit}-{int(entry.stat().st_mtime)}")
+    build = Path(current_app.static_folder) / "mf"
+    if (build / "assets" / "app.js").is_file():
+        # Use the stylesheets the build lists: their names change between builds. Nothing here gets a ?v=:
+        # the lazy chunks import plain app.js, so a version would make the browser run the whole app twice,
+        # and every response is sent with Cache-Control: no-store, so an old build is not kept.
+        styles = _STYLESHEET.findall((build / "index.html").read_text(encoding="utf-8"))
+        return render_template("spa.html", csrf=session["csrf"], styles=styles)
     return classic()
 
 

@@ -93,6 +93,7 @@ def create_app(config: Config | None = None, smarte=None, llm=None, store=None) 
         jobs=ThreadPoolExecutor(max_workers=3, thread_name_prefix="analysis"),
     )
 
+    from . import studio_api  # noqa: F401  (adds its routes to the api blueprint)
     from .api import api
     from .web import web
 
@@ -107,7 +108,8 @@ def create_app(config: Config | None = None, smarte=None, llm=None, store=None) 
         svc: Services = app.extensions["gtm"]
         user = session.get("user")
         if not user or user not in svc.cfg.users:
-            # Drop the login only; clearing everything would also expire an open sign-in form.
+            # Drop only the sign-in. Clearing everything would also wipe the login form's CSRF token,
+            # and browsers fetch /favicon.ico (signed out) while that form is open.
             session.pop("user", None)
             session.pop("csrf", None)
             return _unauthorized()
@@ -130,7 +132,7 @@ def create_app(config: Config | None = None, smarte=None, llm=None, store=None) 
         resp.headers["X-Content-Type-Options"] = "nosniff"
         resp.headers["X-Frame-Options"] = "DENY"
         resp.headers["Referrer-Policy"] = "no-referrer"
-        resp.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
+        resp.headers["Permissions-Policy"] = "camera=(), microphone=(self), geolocation=()"
         resp.headers["Cache-Control"] = "no-store"
         if hasattr(g, "request_id"):
             resp.headers["X-Request-Id"] = g.request_id

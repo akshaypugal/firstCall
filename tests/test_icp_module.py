@@ -149,3 +149,13 @@ def test_every_industry_alias_points_at_a_real_smarte_name():
 def test_parse_restores_a_country_the_ai_dropped(authed, llm, text, country):
     llm.replies.append({"companyFilters": {"companyKeywords": {"include": ["fintech"]}}})
     assert post(authed, "/api/icp/parse", {"text": text}).get_json()["filters"]["company"].get("country") == country
+
+
+@pytest.mark.edge
+@pytest.mark.parametrize("page", ["abc", [1], None, -3])
+def test_search_with_a_bad_page_number_shows_the_first_page(authed, page):
+    body = {"filters": {"company": {"country": {"include": ["United States"]}}}, "page": page, "pageSize": "x"}
+    resp = post(authed, "/api/icp/search", body)
+    assert resp.status_code == 200
+    result = resp.get_json()["result"]
+    assert result["page"] == 1 and result["items"]

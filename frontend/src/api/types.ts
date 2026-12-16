@@ -153,3 +153,36 @@ export interface Campaign { id: string; name: string; created_at: string; create
 export interface CampaignSummary { id: string; name: string; created_at: string; created_by: string; tone: string; touches: number; ai_used: boolean; accounts: number }
 
 export interface Contact { full_name: string | null; first_name: string | null; last_name: string | null; linkedin_url: string | null; email: string | null; work_phone: string | null; mobile: string | null; direct_dial: string | null; job_title: string | null; company: string | null; status: string | null }
+// ---- Studio modules (src/gtm_studio/studio_api.py) ----
+export interface VoiceCommand { heard: string; action: string; path: string | null; params: { text?: string; domain?: string }; say: string; source: 'rules' | 'ai' }
+export interface Share extends Count { share: number }
+export interface Pattern { companies: number; industries: Share[]; countries: Share[]; size: { min: number; max: number } | null; technologies: Share[] }
+export interface Lookalikes { seeds: { domain: string; name: string | null }[]; pattern: Pattern; filters: Filters; total: number; items: (CompanyRow & { similarity: number; reasons: string[] })[]; warnings: string[] }
+export interface CompetitorResult {
+  competitor: string; matched_on: 'product' | 'vendor'; total: number; page: number; pages: number; items: CompanyRow[]; industries: Count[]
+  plays: { angle: string; questions: string[]; avoid: string[] } | null; plays_source: 'ai' | 'template' | null; warnings: string[]
+}
+export interface TerritoryPlan { total: number; assigned: number; fair_share: number; balance: number; plan: { rep: string; accounts: number; segments: { label: string; part: number | null; parts: number; count: number }[] }[]; warnings: string[] }
+export interface AlertItem { id: string; domain: string; company: string; title: string; category: string | null; found_at: string | null; url: string | null; heat: number; priority: Priority; why: string; read: boolean }
+export interface AlertList { alerts: AlertItem[]; unread: number; watched: number }
+export interface BriefResult {
+  company: { name: string | null; industry: string | null; employee_range: string | null; revenue_range: string | null; country: string | null; last_funding_round: string | null }
+  signals: { title: string; category: string | null; timestamp: string | null }[]; committee: { title: string }[]
+  brief: { summary: string; whyNow: string; talkingPoints: string[]; discoveryQuestions: string[]; objections: { objection: string; response: string }[]; firstTouch: { subject: string; body: string } }
+  brief_source: 'ai' | 'template'; sources: string[]; warnings: string[]
+}
+export interface Playbook {
+  id: string; name: string; play: string; goal: string; company: string; domain: string; product: string; analysis_id: string; hypothesis: string
+  trigger: { title: string; category: string | null; found_at: string | null } | null
+  personas: { ref: string; title: string | null; level: string | null; function: string | null; priority: Priority | null; cares_about: string; message: string; question: string }[]
+  tasks: { id: number; day: number; owner: string; channel: string; text: string; done: boolean }[]
+  source: 'ai' | 'template'; warnings: string[]
+}
+export interface PlaybookSummary { id: string; name: string; company: string; created_at: string; done: number; tasks: number }
+export interface Audience { companies: { companyname: string | null; companywebsite: string | null }[]; csv: string; titles: Count[]; functions: string[]; levels: string[]; ads: { headline: string; text: string; for: string }[]; ads_source: 'ai' | 'template'; warnings: string[] }
+export interface CrmRow { row: number; company: string; domain: string; industry: string; employees: string; country: string; email: string; issues: { type: string; field: string; text: string }[] }
+export interface CrmAudit { rows: CrmRow[]; total: number; score: number; complete: number; valid: number; unique: number; clean_rows: number; top_issues: { type: string; field: string; count: number }[] }
+export interface CrmChange { row: number; field: string; from: string | null; to: string; kind: 'fill' | 'update' }
+export interface CrmEnrich { changes: CrmChange[]; looked_up: number; matched: number; missing: { name: string; reason: string }[] }
+export interface WinLossRow { kind: string; value: string; won: number; lost: number; win_rate: number; lift: number }
+export interface WinLossResult { won: number; lost: number; base_rate: number; helps: WinLossRow[]; hurts: WinLossRow[]; winners: string[]; warnings: string[] }

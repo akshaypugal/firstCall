@@ -143,7 +143,7 @@ def _clean_draft(raw, signal_refs: set[str]) -> dict | None:
 
 
 def draft_message(llm, analysis: dict, buyer_ref: str | None, tone: str | None, product: str | None) -> dict:
-    tone = (tone or "friendly").lower()
+    tone = str(tone or "friendly").lower()
     if tone not in TONES:
         raise AppError("bad_tone", f"Tone must be one of: {', '.join(TONES)}.", 422)
     product = (product or "").strip()[:MAX_PRODUCT] or "our product"

@@ -173,7 +173,7 @@ def sanitize_filters(raw: Any) -> tuple[dict, list[str]]:
 
 
 # -- rules-based fallback when the AI model is unavailable ------------------
-_RANGE = re.compile(r"(\d[\d,]*)\s*(?:k\b)?\s*(?:to|-|–|and)\s*(\d[\d,]*)\s*(k\b)?\s*(?:\+)?\s*(?:staff|employees|people|headcount|FTE)?", re.I)
+_RANGE = re.compile(r"(\d[\d,]*)\s*(k\b)?\s*(?:to|-|–|and)\s*(\d[\d,]*)\s*(k\b)?\s*(?:\+)?\s*(?:staff|employees|people|headcount|FTE)?", re.I)
 _PLUS = re.compile(r"(?:over|more than|above|at least)\s+(\d[\d,]*)\s*(k\b)?\s*(?:staff|employees|people)?|(\d[\d,]*)\s*(k\b)?\+\s*(?:staff|employees|people)?", re.I)
 _STOP = {"in", "the", "and", "with", "for", "that", "are", "companies", "company", "firms", "firm", "based", "hiring", "staff", "employees", "people", "to", "of", "a", "an", "mid", "size", "sized", "large", "small", "enterprise", "from", "over", "more", "than"}
 _KEYWORD_HINTS = ("fintech", "saas", "software", "healthcare", "cybersecurity", "ecommerce", "e-commerce", "logistics", "insurance", "banking", "manufacturing", "retail", "biotech", "edtech", "ai", "cloud", "payments", "telecom")
@@ -209,8 +209,8 @@ def heuristic_icp(text: str) -> dict:
 
     match = _RANGE.search(text)
     if match:
-        low = _scale(match.group(1), None)
-        high = _scale(match.group(2), match.group(3))
+        low = _scale(match.group(1), match.group(2))
+        high = _scale(match.group(3), match.group(4))
         company["globalHeadCount"] = {"custom": {"min": min(low, high), "max": max(low, high)}}
     else:
         plus = _PLUS.search(text)

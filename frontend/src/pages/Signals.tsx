@@ -11,6 +11,7 @@ import { DemoNotice } from '../components/DemoNotice'
 import { Card, EmptyState, ErrorState, Notice, PageHeader, Segmented, Skeleton, Spinner, Tag } from '../components/ui'
 import { useResource } from '../hooks/useApi'
 import { cleanDomain, daysAgo, fmtDate, fmtNum, parseStamp, timeAgo, today } from '../lib/format'
+import { VoiceInput } from '../components/voice'
 
 const RANGES = [{ value: '30', label: '30 days' }, { value: '90', label: '90 days' }, { value: '180', label: '180 days' }, { value: 'custom', label: 'Custom' }]
 const PALETTE = ['#22d3ee', '#ff6b4a', '#8b5cf6', '#34d399', '#fbbf24', '#f472b6', '#60a5fa', '#a3e635']
@@ -63,7 +64,7 @@ export default function Signals() {
           <div>
             <label htmlFor="dom" className="label">Company domain</label>
             <div className="flex gap-2">
-              <input id="dom" className="input" placeholder="e.g. ibm.com" value={input} onChange={(e) => setInput(e.target.value)} aria-invalid={!!inputErr} />
+              <VoiceInput id="dom" spoken="domain" className="input" placeholder="e.g. ibm.com" value={input} onChange={(e) => setInput(e.target.value)} aria-invalid={!!inputErr} />
               <button className="btn-primary shrink-0"><Radar className="h-4 w-4" />Fetch signals</button>
             </div>
             {inputErr && <p className="mt-1 text-xs text-bad">{inputErr}</p>}

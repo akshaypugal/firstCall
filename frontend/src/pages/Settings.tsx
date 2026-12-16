@@ -4,6 +4,7 @@ import { logout } from '../api/client'
 import { prefs } from '../components/CoreStage'
 import { useSession } from '../components/session'
 import { Card, PageHeader, Skeleton } from '../components/ui'
+import { LANGS, micProblem, voiceLang, voiceReplies } from '../components/voice'
 
 const Row = ({ label, ok, detail }: { label: string; ok: boolean; detail: string }) => (
   <li className="flex items-start gap-3 border-t border-white/[.05] py-3 first:border-0">
@@ -15,6 +16,9 @@ const Row = ({ label, ok, detail }: { label: string; ok: boolean; detail: string
 export default function Settings() {
   const { session, error } = useSession()
   const [core3d, setCore3d] = useState(prefs.get3d())
+  const [lang, setLang] = useState(voiceLang)
+  const [replies, setReplies] = useState(voiceReplies)
+  const mic = micProblem()
   const [health, setHealth] = useState<string | null>(null)
   const check = async () => {
     try { const r = await fetch('/health'); const j = await r.json(); setHealth(`${r.status} ${j.status} · commit ${j.commit} · data ${j.data_source}`) } catch { setHealth('Could not reach /health') }
@@ -45,6 +49,12 @@ export default function Settings() {
             <span><span className="block">3D intelligence core</span><span className="text-xs text-fg-mute">Off uses a static picture. It also turns off when your system asks for reduced motion.</span></span>
             <input type="checkbox" className="h-5 w-5 accent-coral" checked={core3d} onChange={(e) => { setCore3d(e.target.checked); prefs.set3d(e.target.checked) }} />
           </label>
+          <h2 className="mb-2 mt-6 font-medium">Voice</h2>
+          <ul><Row label="Microphone" ok={!mic} detail={mic ?? 'Ready. Press Alt + V on any screen, or use the microphone inside a text field.'} /></ul>
+          <label className="mt-2 flex items-center justify-between gap-4 text-sm">Language you speak
+            <select className="input w-44" value={lang} onChange={(e) => { setLang(e.target.value); localStorage.setItem('mf.lang', e.target.value) }}>{LANGS.map((l) => <option key={l.v} value={l.v}>{l.l}</option>)}</select></label>
+          <label className="mt-3 flex items-center justify-between gap-4 text-sm">Spoken replies
+            <input type="checkbox" className="h-5 w-5 accent-coral" checked={replies} onChange={(e) => { setReplies(e.target.checked); localStorage.setItem('mf.speak', e.target.checked ? 'on' : 'off') }} /></label>
         </Card>
         <Card className="lg:col-span-2">
           <h2 className="mb-2 flex items-center gap-2 font-medium"><ShieldCheck className="h-4 w-4 text-ok" />Security and data handling</h2>
@@ -52,8 +62,9 @@ export default function Settings() {
             <li>Every page and API route requires sign-in; only /health is public.</li>
             <li>SMARTe and AI calls are made by the server. Keys stay in its environment.</li>
             <li>Changes need a CSRF token and a same-origin request.</li>
-            <li>SMARTe's buying group gives job titles, levels and functions only; no names, emails or phone numbers are requested or stored.</li>
+            <li>Buyers are shown by job title. "Reveal contact" asks SMARTe for one person's details when you click it; they are not saved and not sent to the AI.</li>
             <li>Saved analyses hold company facts, public signal headlines, job titles, AI text and your pipeline notes.</li>
+            <li>A CRM file you upload is read in memory and never stored. Only company names and websites go to SMARTe.</li>
             <li>Nothing is sent to prospects. The app does no outreach.</li>
           </ul>
           <div className="mt-4 flex flex-wrap items-center gap-3 text-xs text-fg-mute">

@@ -119,7 +119,7 @@ function AnalysisView({ a }: { a: Analysis }) {
 
       <div className="grid gap-5 xl:grid-cols-[1fr_360px]">
         <section>
-          <h2 className="mb-3 font-medium">Buying group <span className="text-sm font-normal text-fg-mute">({a.buyers.length} from SMARTe · titles only, no names or contact details)</span></h2>
+          <h2 className="mb-3 font-medium">Buying group <span className="text-sm font-normal text-fg-mute">({a.buyers.length} from SMARTe · job titles; contact details only when you ask for them)</span></h2>
           {a.buyers.length === 0 ? <EmptyState title="No buyers returned">SMARTe's Buying Group agent returned no one for this company.</EmptyState> :
             <ul className="space-y-3">{a.buyers.map((b, i) => <BuyerCard key={b.ref} b={b} signals={signals} recommended={b.ref === rec} index={i} analysisId={a.id} demo={a.data_source === 'demo'} />)}</ul>}
         </section>

@@ -1,7 +1,8 @@
 """SQLite storage for analysis history, the opportunity pipeline and background jobs.
 
 Only company-level facts, job titles, public signal headlines, AI text and user notes are
-stored. No names, emails, phone numbers or contact identifiers are ever written here.
+stored. No names, emails or phone numbers are ever written here. A buyer found through SMARTe
+Discover keeps SMARTe's own reference, so the person can be looked up again when a user asks.
 Demo data goes to a separate database file so it can never mix with real results.
 """
 from __future__ import annotations
@@ -29,6 +30,12 @@ CREATE TABLE IF NOT EXISTS pipeline (
 );
 CREATE TABLE IF NOT EXISTS campaigns (
   id TEXT PRIMARY KEY, created_at TEXT NOT NULL, created_by TEXT NOT NULL, name TEXT NOT NULL, payload TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS documents (
+  id TEXT PRIMARY KEY, kind TEXT NOT NULL, created_at TEXT NOT NULL, payload TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS alerts (
+  id TEXT PRIMARY KEY, created_at TEXT NOT NULL, found_at TEXT, read INTEGER NOT NULL DEFAULT 0, payload TEXT NOT NULL
 );
 CREATE TABLE IF NOT EXISTS jobs (
   id TEXT PRIMARY KEY, created_at TEXT NOT NULL, created_by TEXT NOT NULL, domain TEXT, status TEXT NOT NULL,
@@ -134,12 +141,12 @@ class Store:
         return dict(row) if row else None
 
     def add_to_pipeline(self, domain: str, company_name: str | None, priority: str, analysis_id: str | None, user: str, stage: str = "discovered") -> dict:
-        """Create the card, or keep the user's stage and notes and only refresh the analysis link."""
+        """Create the card, or keep the user's stage and notes and only refresh the analysis link (if there is a new one)."""
         now = now_iso()
         with self._conn() as db:
             existing = db.execute("SELECT 1 FROM pipeline WHERE domain=?", (domain,)).fetchone()
             if existing:
-                db.execute("UPDATE pipeline SET analysis_id=?, company_name=COALESCE(?, company_name), updated_at=? WHERE domain=?", (analysis_id, company_name, now, domain))
+                db.execute("UPDATE pipeline SET analysis_id=COALESCE(?, analysis_id), company_name=COALESCE(?, company_name), updated_at=? WHERE domain=?", (analysis_id, company_name, now, domain))
             else:
                 db.execute("INSERT INTO pipeline VALUES (?,?,?,?,?,?,?,?,?)", (domain, company_name, stage, priority, "", analysis_id, now, now, user))
         return self.get_pipeline(domain) or {}
@@ -225,3 +232,43 @@ class Store:
             c = json.loads(r["payload"])
             out.append({k: c.get(k) for k in ("id", "name", "created_at", "created_by", "tone", "touches", "ai_used")} | {"accounts": len(c.get("items", []))})
         return out
+
+    # -- documents (playbooks) --------------------------------------------
+    def save_document(self, kind: str, payload: dict, user: str) -> dict:
+        payload = {**payload, "id": uuid.uuid4().hex[:12], "created_at": now_iso(), "created_by": user}
+        with self._conn() as db:
+            db.execute("INSERT INTO documents VALUES (?,?,?,?)", (payload["id"], kind, payload["created_at"], json.dumps(payload)))
+        return payload
+
+    def update_document(self, payload: dict) -> None:
+        with self._conn() as db:
+            db.execute("UPDATE documents SET payload=? WHERE id=?", (json.dumps(payload), payload["id"]))
+
+    def get_document(self, kind: str, doc_id: str) -> dict | None:
+        with self._conn() as db:
+            row = db.execute("SELECT payload FROM documents WHERE id=? AND kind=?", (doc_id, kind)).fetchone()
+        return json.loads(row["payload"]) if row else None
+
+    def list_documents(self, kind: str, limit: int = 50) -> list[dict]:
+        with self._conn() as db:
+            rows = db.execute("SELECT payload FROM documents WHERE kind=? ORDER BY created_at DESC, rowid DESC LIMIT ?", (kind, limit)).fetchall()
+        return [json.loads(r["payload"]) for r in rows]
+
+    # -- alerts -----------------------------------------------------------
+    def add_alert(self, alert: dict) -> int:
+        """1 if the alert is new, 0 if an earlier scan already stored it."""
+        with self._conn() as db:
+            return db.execute("INSERT OR IGNORE INTO alerts VALUES (?,?,?,0,?)", (alert["id"], now_iso(), alert.get("found_at"), json.dumps(alert))).rowcount
+
+    def list_alerts(self, limit: int = 100) -> list[dict]:
+        with self._conn() as db:
+            rows = db.execute("SELECT payload, read, created_at FROM alerts ORDER BY read, COALESCE(found_at, created_at) DESC LIMIT ?", (limit,)).fetchall()
+        return [{**json.loads(r["payload"]), "read": bool(r["read"]), "created_at": r["created_at"]} for r in rows]
+
+    def unread_alerts(self) -> int:
+        with self._conn() as db:
+            return db.execute("SELECT COUNT(*) FROM alerts WHERE read=0").fetchone()[0]
+
+    def mark_alerts_read(self, alert_id: str | None = None) -> None:
+        with self._conn() as db:
+            db.execute("UPDATE alerts SET read=1 WHERE id=? OR ? IS NULL", (alert_id, alert_id))
