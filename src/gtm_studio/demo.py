@@ -185,12 +185,19 @@ class DemoClient:
 
     def discover_stats(self, company_filters=None, person_filters=None, aggregate_by=None):
         rows = [c for c in COMPANIES if _matches(c, company_filters or {})]
-        by_country: dict[str, int] = {}
-        for c in rows:
-            by_country[c["country"]] = by_country.get(c["country"], 0) + 1
+        field = {"companyCountry": "country", "industry": "industry", "globalHeadcount": "employee_range", "globalRevenue": "revenue_range"}.get((aggregate_by or ["companyCountry"])[0])
+        if field:
+            groups: dict[str, int] = {}
+            for c in rows:
+                key = _range(c["employees"]) if field == "employee_range" else str(c.get(field) or "Unknown")
+                groups[key] = groups.get(key, 0) + 140
+        else:  # people aggregates: a fixed synthetic split of the demo people total
+            split = {"seniorityLevel": (("C-Level", 6), ("VP", 14), ("Director", 30), ("Manager", 50)),
+                     "department": (("Sales", 35), ("Finance", 20), ("Operations", 25), ("IT", 20))}.get((aggregate_by or [""])[0], ())
+            groups = {label: len(rows) * 52 * pct for label, pct in split}
         return {
             "companies": len(rows) * 140, "persons": len(rows) * 5200,
-            "breakdown": sorted(({"label": k, "count": v * 140} for k, v in by_country.items()), key=lambda r: -r["count"]),
+            "breakdown": sorted(({"label": k, "count": v} for k, v in groups.items()), key=lambda r: -r["count"]),
             "transaction_id": "demo",
         }
 

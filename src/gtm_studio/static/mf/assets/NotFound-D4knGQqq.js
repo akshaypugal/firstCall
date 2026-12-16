@@ -1,1 +1,0 @@
-import{j as t,L as o}from"./react-CFYm1Or5.js";import{b as e}from"./app.js";import"./charts-BHGU77Fd.js";function r(){return t.jsx(e,{title:"This page does not exist",action:t.jsx(o,{to:"/",className:"btn-cyan",children:"Go to overview"}),children:"The link may be old or mistyped."})}export{r as default};
