@@ -192,6 +192,6 @@ export interface AudienceSim {
   smarte_summary: { country: string; companies: number; persons: number; by_department: Record<string, number>; by_seniority: Record<string, number>; source: string; assumptions?: string[] }
   seed_personas: { role: string; group: string; level?: string; cares: string; basis: string }[]
   requirement: string
-  profiles: { username?: string; name?: string; bio?: string; persona?: string; profession?: string; interested_topics?: string[] }[]
+  profiles: { username?: string; name?: string; bio?: string; persona?: string; profession?: string; interested_topics?: string[]; mbti?: string; age?: string | number }[]
   report: { report_id: string | null; title: string | null; markdown: string }
 }

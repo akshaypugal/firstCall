@@ -25,7 +25,7 @@ function Bars({ rows }: { rows: [string, number][] }) {
 
 /** Render the report's markdown as plain text blocks: headings, bullets and paragraphs. No HTML is injected. */
 function ReportText({ md }: { md: string }) {
-  const blocks = md.split(/\n{2,}/).map((b) => b.trim()).filter(Boolean)
+  const blocks = md.split(/\n{2,}/).map((b) => b.trim()).filter((b) => b && !/^-{3,}$/.test(b))
   return (
     <div className="space-y-3 text-sm leading-relaxed text-fg-dim">
       {blocks.map((b, i) => {
@@ -81,8 +81,8 @@ export default function Audience() {
               <ul className="max-h-[28rem] space-y-2 overflow-y-auto pr-1 text-sm">
                 {sim.profiles.slice(0, 50).map((p, i) => (
                   <li key={i} className="rounded-lg border border-white/[.05] px-3 py-2">
-                    <div className="font-medium">{p.profession || p.name || p.username || `Agent ${i + 1}`}</div>
-                    <p className="line-clamp-3 text-xs text-fg-mute">{p.bio || p.persona}</p>
+                    <div className="font-medium">{p.name || p.profession || p.username || `Agent ${i + 1}`}</div>
+                    <p className="line-clamp-3 text-xs text-fg-mute">{p.bio || p.persona || [p.mbti && `MBTI ${p.mbti}`, p.age && `age ${p.age}`].filter(Boolean).join(' · ')}</p>
                     {p.interested_topics && p.interested_topics.length > 0 && <div className="mt-1 flex flex-wrap gap-1">{p.interested_topics.slice(0, 3).map((t) => <Tag key={t}>{t}</Tag>)}</div>}
                   </li>
                 ))}

@@ -141,7 +141,7 @@ class MiroFish:
 
     def call(self, method: str, path: str, body=None, files=None, form=None, timeout=600):
         url = f"{self.base}/api{path}"
-        headers, data = {}, None
+        headers, data = {"Accept-Language": "en"}, None  # MiroFish writes reports in Chinese unless asked for English
         if files:
             boundary = uuid.uuid4().hex
             parts = []
@@ -233,13 +233,15 @@ def finish(mf, a, sid, pid, profiles, summary, people, started) -> None:
     if mf.call("GET", f"/simulation/{sid}/run-status").get("runner_status") != "completed":
         mf.call("POST", "/simulation/close-env", {"simulation_id": sid, "timeout": 30})
         mf.wait(lambda: mf.call("GET", f"/simulation/{sid}/run-status"), "close", lambda s: s.get("runner_status") in ("completed", "stopped"), 300)
-    rep = mf.call("POST", "/report/generate", {"simulation_id": sid})
+    rep = mf.call("POST", "/report/generate", {"simulation_id": sid, "force_regenerate": True})
     st = mf.wait(lambda: mf.call("POST", "/report/generate/status", {"task_id": rep.get("task_id"), "simulation_id": sid}), "report",
                  lambda s: str(s.get("status")).lower() == "completed", 3600)
     report = mf.call("GET", f"/report/by-simulation/{sid}")
 
     def slim(pf: dict) -> dict:
-        return {k: pf.get(k) for k in ("username", "name", "bio", "persona", "profession", "interested_topics", "mbti", "age") if pf.get(k) is not None}
+        # Keep fields readable in English: drop any text the engine wrote in another script (e.g. Chinese).
+        keep = {k: pf.get(k) for k in ("username", "name", "bio", "persona", "profession", "interested_topics", "mbti", "age") if pf.get(k) is not None}
+        return {k: v for k, v in keep.items() if not any("\u4e00" <= ch <= "\u9fff" for ch in str(v))}
 
     plist = profiles.get("profiles") if isinstance(profiles, dict) else profiles
     out = {"generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "minutes": round((time.time() - started) / 60, 1),
