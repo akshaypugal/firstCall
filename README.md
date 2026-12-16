@@ -63,6 +63,19 @@ Type "US fintech, 200 to 1,000 staff", get the market size and a list of account
 
 Nothing in the app sends messages, publishes ads or writes to a CRM.
 
+## Audience simulation (MiroFish)
+
+Who is MirrorFish AI for? `scripts/mirofish_audience.py` answers it in two steps and the **Audience Simulation** screen shows the result:
+
+1. **Real market counts from SMARTe.** Discover stats for the target market, by department and seniority. These are counts only, with no people records.
+2. **A 50-persona swarm simulation.** The counts set the role mix of 50 fictional personas (sales-weighted, plus 5 judges). A local [MiroFish](https://github.com/666ghj/MiroFish) engine builds a Zep knowledge graph, generates the agent profiles, simulates their reactions for a few rounds and writes a report: who adopts, who blocks, which module wins each group, and which message angle works.
+
+Only the counts summary and the persona roles leave the machine (to MiroFish, and from there to OpenAI and Zep). No real person or contact data is sent. MiroFish runs offline on a laptop (it is too slow to run per request), and the result is saved to `src/gtm_studio/audience_sim.json`, which the server reads.
+
+```
+python scripts/mirofish_audience.py --rounds 3   # needs SMARTE_API_KEY in .env and MiroFish on localhost:5001
+```
+
 ## How to run
 The app is a Flask service run by gunicorn under systemd on the team server (Ubuntu 24.04), at the App URL above on port 80.
 

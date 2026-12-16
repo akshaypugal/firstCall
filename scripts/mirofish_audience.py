@@ -187,6 +187,7 @@ def main() -> None:
     ap.add_argument("--country", default="United States")
     ap.add_argument("--rounds", type=int, default=3)
     ap.add_argument("--mirofish", default=os.environ.get("MIROFISH_URL", "http://localhost:5001"))
+    ap.add_argument("--resume", help="simulation id of a finished run: skip to the report")
     a = ap.parse_args()
     WORK.mkdir(parents=True, exist_ok=True)
     mf = MiroFish(a.mirofish)
@@ -198,6 +199,11 @@ def main() -> None:
     seed = seed_text(summary, people)
     (WORK / "seed.md").write_text(seed, encoding="utf-8")
     print(f"  {summary['persons']:,} people / {summary['companies']:,} companies -> {len(people)} personas", flush=True)
+    if a.resume:
+        sid = a.resume
+        pid = mf.call("GET", f"/simulation/{sid}").get("project_id")
+        profiles = mf.call("GET", f"/simulation/{sid}/profiles")
+        return finish(mf, a, sid, pid, profiles, summary, people, started)
 
     print("2/6 ontology", flush=True)
     p = mf.call("POST", "/graph/ontology/generate", files=[("mirrorfish-audience.md", seed.encode("utf-8"))],
@@ -216,8 +222,17 @@ def main() -> None:
     print(f"5/6 simulate {a.rounds} rounds", flush=True)
     mf.call("POST", "/simulation/start", {"simulation_id": sid, "max_rounds": a.rounds})
     mf.wait(lambda: mf.call("GET", f"/simulation/{sid}/run-status"), "simulation",
-            lambda s: s.get("runner_status") in ("completed", "stopped", "idle") and (s.get("current_round") or 0) > 0 or s.get("runner_status") == "completed", 5400)
+            lambda s: s.get("runner_status") == "completed" or (s.get("twitter_completed") and s.get("reddit_completed"))
+            or (s.get("runner_status") in ("stopped", "idle") and (s.get("current_round") or 0) > 0), 5400)
+    return finish(mf, a, sid, pid, profiles, summary, people, started)
+
+
+def finish(mf, a, sid, pid, profiles, summary, people, started) -> None:
     print("6/6 report", flush=True)
+    # The runner stays alive for interviews after the last round; close it so the run reaches a final state.
+    if mf.call("GET", f"/simulation/{sid}/run-status").get("runner_status") != "completed":
+        mf.call("POST", "/simulation/close-env", {"simulation_id": sid, "timeout": 30})
+        mf.wait(lambda: mf.call("GET", f"/simulation/{sid}/run-status"), "close", lambda s: s.get("runner_status") in ("completed", "stopped"), 300)
     rep = mf.call("POST", "/report/generate", {"simulation_id": sid})
     st = mf.wait(lambda: mf.call("POST", "/report/generate/status", {"task_id": rep.get("task_id"), "simulation_id": sid}), "report",
                  lambda s: str(s.get("status")).lower() == "completed", 3600)
