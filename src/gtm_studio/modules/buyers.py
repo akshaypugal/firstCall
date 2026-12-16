@@ -201,6 +201,15 @@ def run_analysis(svc, user: str, domain: str | None, name: str | None, company_i
     try:
         got = smarte.news_events(host, (today - timedelta(days=SIGNAL_DAYS)).isoformat(), today.isoformat(), 1, MAX_SIGNALS)
         events, via = got["events"], "SMARTe Signals (news_events)"
+        if not events:
+            # No recent news: subscribe the company so SMARTe starts tracking it (409 = already tracked).
+            guid = got.get("company_guid") or company.get("company_id")
+            if guid and hasattr(smarte, "subscribe_signals"):
+                try:
+                    sub = smarte.subscribe_signals(host, guid)
+                    warnings.append(f"No news in the last {SIGNAL_DAYS} days. " + ("This company is already tracked in SMARTe Signals; new events will appear when SMARTe finds them." if sub["status"] == "already_subscribed" else "It is now subscribed in SMARTe Signals, so new events will appear as SMARTe finds them."))
+                except SmarteError:
+                    warnings.append(f"No news in the last {SIGNAL_DAYS} days, and the SMARTe Signals subscription could not be made.")
     except SmarteError as exc:
         if exc.kind in FATAL:
             track.done("signals", None, "failed")
@@ -222,15 +231,33 @@ def run_analysis(svc, user: str, domain: str | None, name: str | None, company_i
     # 3. buying group
     track.start("buyers")
     candidates: list[dict] = []
+    group_problem = None
     try:
         group = smarte.buying_group(company.get("company_id"), company.get("name"), host, page_size=20)
         for index, row in enumerate(group["buyers"], start=1):
-            candidates.append({"ref": f"B{index}", **{k: row.get(k) for k in ("title", "level", "function", "sub_function", "country")}})
-        sources.append("SMARTe Buying Group agent")
+            candidates.append({"ref": f"B{index}", **{k: row.get(k) for k in ("title", "level", "function", "sub_function", "country")}, "source": "buying_group"})
+        if candidates:
+            sources.append("SMARTe Buying Group agent")
     except SmarteError as exc:
-        if exc.kind in FATAL:
+        if exc.kind in FATAL and exc.kind != "forbidden":
             track.done("buyers", None, "failed")
             raise from_smarte(exc) from exc
+        group_problem = exc
+    if not candidates and company.get("company_id") and hasattr(smarte, "people_at_company"):
+        # Fallback: senior people at the company from Discover (person preview: titles and ids, no names).
+        try:
+            people = smarte.people_at_company(company["company_id"], page_size=20)
+            for index, row in enumerate(people["buyers"], start=1):
+                candidates.append({"ref": f"B{index}", **{k: row.get(k) for k in ("title", "level", "function", "sub_function", "country", "has_email", "has_mobile")},
+                                   "source": "discover", "contact_ref": row.get("id")})
+            if candidates:
+                sources.append("SMARTe Discover (people at this company)")
+                warnings.append("SMARTe's Buying Group agent " + ("did not answer" if group_problem else "returned no one") + ", so the candidates are senior people (VP, Head, Director) at this company from SMARTe Discover.")
+        except SmarteError as exc:
+            if exc.kind in FATAL and exc.kind != "forbidden":
+                track.done("buyers", None, "failed")
+                raise from_smarte(exc) from exc
+    if not candidates:
         warnings.append("SMARTe did not return a buying group for this company.")
     track.done("buyers", f"{len(candidates)} candidate(s)")
 

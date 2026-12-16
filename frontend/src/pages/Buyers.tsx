@@ -8,6 +8,7 @@ import { AnalysisHeaderLinks, AnalysisPicker, useAnalysisById } from '../compone
 import { StepList, useAnalysis } from '../components/analysis'
 import { DemoNotice } from '../components/DemoNotice'
 import { MessagePanel } from '../components/MessagePanel'
+import { ContactReveal } from '../components/ContactReveal'
 import { Card, EmptyState, ErrorState, Notice, PageHeader, PriorityBadge, Skeleton, Tag } from '../components/ui'
 import { download, fmtDate, humanRole, timeAgo, toCsv } from '../lib/format'
 
@@ -21,7 +22,7 @@ function SignalRef({ s }: { s: AnalysisSignal | undefined }) {
   )
 }
 
-function BuyerCard({ b, signals, recommended, index }: { b: Buyer; signals: Map<string, AnalysisSignal>; recommended: boolean; index: number }) {
+function BuyerCard({ b, signals, recommended, index, analysisId, demo }: { b: Buyer; signals: Map<string, AnalysisSignal>; recommended: boolean; index: number; analysisId: string; demo: boolean }) {
   const [open, setOpen] = useState(index < 2)
   const ai = b.ai
   return (
@@ -37,6 +38,7 @@ function BuyerCard({ b, signals, recommended, index }: { b: Buyer; signals: Map<
           <div className="mt-1 flex flex-wrap gap-1.5 text-xs">
             {b.level && <Tag>{b.level}</Tag>}{b.function && <Tag>{b.function}</Tag>}{b.sub_function && <Tag>{b.sub_function}</Tag>}{b.country && <Tag>{b.country}</Tag>}
             {ai && <Tag tone="violet">{humanRole(ai.role)} (AI-inferred)</Tag>}
+            {b.source === 'discover' && <Tag tone="cyan">SMARTe Discover</Tag>}
           </div>
         </div>
         <div className="flex shrink-0 items-center gap-3"><PriorityBadge value={ai?.priority} /><ChevronDown className={clsx('h-4 w-4 text-fg-mute transition', open && 'rotate-180')} /></div>
@@ -58,10 +60,12 @@ function BuyerCard({ b, signals, recommended, index }: { b: Buyer; signals: Map<
                   {ai.counterpoints.length > 0 && <div><div className="label">Counterpoints</div><ul className="list-disc space-y-1 pl-4 text-warn/90">{ai.counterpoints.map((x) => <li key={x}>{x}</li>)}</ul></div>}
                 </div>
               </div>
-            ) : <p className="p-4 text-sm text-fg-mute">No AI evaluation for this buyer. The details above come straight from SMARTe's buying group.</p>}
+            
+            ) : <p className="p-4 text-sm text-fg-mute">No AI evaluation for this buyer. The details above come straight from SMARTe{b.source === 'discover' ? ' Discover' : "'s buying group"}.</p>}
           </motion.div>
         )}
       </AnimatePresence>
+      {b.contact_ref && <ContactReveal analysisId={analysisId} buyerRef={b.ref} hasEmail={b.has_email} hasMobile={b.has_mobile} demo={demo} />}
     </motion.li>
   )
 }
@@ -117,7 +121,7 @@ function AnalysisView({ a }: { a: Analysis }) {
         <section>
           <h2 className="mb-3 font-medium">Buying group <span className="text-sm font-normal text-fg-mute">({a.buyers.length} from SMARTe · titles only, no names or contact details)</span></h2>
           {a.buyers.length === 0 ? <EmptyState title="No buyers returned">SMARTe's Buying Group agent returned no one for this company.</EmptyState> :
-            <ul className="space-y-3">{a.buyers.map((b, i) => <BuyerCard key={b.ref} b={b} signals={signals} recommended={b.ref === rec} index={i} />)}</ul>}
+            <ul className="space-y-3">{a.buyers.map((b, i) => <BuyerCard key={b.ref} b={b} signals={signals} recommended={b.ref === rec} index={i} analysisId={a.id} demo={a.data_source === 'demo'} />)}</ul>}
         </section>
         <aside>
           <h2 className="mb-3 font-medium">Signals used <span className="text-sm font-normal text-fg-mute">({a.signals.length})</span></h2>

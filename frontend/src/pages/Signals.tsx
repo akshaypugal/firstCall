@@ -2,13 +2,13 @@ import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Bar, BarChart, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import { CalendarDays, ChevronLeft, ChevronRight, ExternalLink, Radar, Sparkles, X } from 'lucide-react'
+import { BellPlus, CalendarDays, ChevronLeft, ChevronRight, ExternalLink, Radar, Sparkles, X } from 'lucide-react'
 import clsx from 'clsx'
-import { api, qs } from '../api/client'
+import { ApiError, api, qs } from '../api/client'
 import type { SignalEvent, SignalsResponse } from '../api/types'
 import { useAnalysis } from '../components/analysis'
 import { DemoNotice } from '../components/DemoNotice'
-import { Card, EmptyState, ErrorState, PageHeader, Segmented, Skeleton, Tag } from '../components/ui'
+import { Card, EmptyState, ErrorState, Notice, PageHeader, Segmented, Skeleton, Spinner, Tag } from '../components/ui'
 import { useResource } from '../hooks/useApi'
 import { cleanDomain, daysAgo, fmtDate, fmtNum, parseStamp, timeAgo, today } from '../lib/format'
 
@@ -97,7 +97,12 @@ export default function Signals() {
               </div>
             )}
             {r.loading && <div className="space-y-3">{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-16" />)}</div>}
-            {!r.loading && events.length === 0 && <EmptyState title="No signals in this period">SMARTe has no news events for {domain} between {fmtDate(from)} and {fmtDate(until)}. Try a longer range.</EmptyState>}
+            {!r.loading && events.length === 0 && (
+              <EmptyState title="No signals in this period">
+                <p>{r.data?.message ?? `SMARTe has no news events for ${domain} between ${fmtDate(from)} and ${fmtDate(until)}.`} Try a longer range, or track the company so SMARTe watches it for new events.</p>
+                <TrackButton domain={domain} guid={r.data?.company_guid ?? null} />
+              </EmptyState>
+            )}
             {!r.loading && groups.map(([month, list]) => (
               <section key={month} className="mb-5">
                 <h3 className="mb-2 flex items-center gap-2 text-xs uppercase tracking-wider text-fg-mute"><CalendarDays className="h-3.5 w-3.5" />{month}</h3>
@@ -169,5 +174,24 @@ export default function Signals() {
         )}
       </AnimatePresence>
     </>
+  )
+}
+
+/** SMARTe Signals subscribe: the company is tracked for new events from now on. */
+function TrackButton({ domain, guid }: { domain: string; guid: string | null }) {
+  const [busy, setBusy] = useState(false)
+  const [done, setDone] = useState<string | null>(null)
+  const [error, setError] = useState<ApiError | null>(null)
+  useEffect(() => { setDone(null); setError(null) }, [domain])
+  const track = async () => {
+    setBusy(true); setError(null)
+    try { setDone((await api.post<{ message: string }>('/api/signals/subscribe', { domain, company_guid: guid || undefined })).message) }
+    catch (e) { setError(e as ApiError) } finally { setBusy(false) }
+  }
+  return (
+    <div className="mt-4 space-y-3">
+      {done ? <Notice tone="info">{done}</Notice> : <button className="btn-cyan" disabled={busy} onClick={() => void track()}>{busy ? <Spinner /> : <BellPlus className="h-4 w-4" />}Track {domain} in SMARTe Signals</button>}
+      {error && <ErrorState error={error} title="Could not subscribe" />}
+    </div>
   )
 }

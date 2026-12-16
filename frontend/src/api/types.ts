@@ -28,7 +28,7 @@ export interface SignalEvent {
   found_at: string | null
   company: string | null
 }
-export interface SignalsResponse { events: SignalEvent[]; total: number; total_known: boolean; has_more: boolean; message: string | null; domain: string; data_source: DataSource }
+export interface SignalsResponse { events: SignalEvent[]; total: number; total_known: boolean; has_more: boolean; message: string | null; domain: string; company_guid?: string | null; data_source: DataSource }
 
 export interface CompanyRow {
   company_id: string | null
@@ -68,6 +68,10 @@ export interface Buyer {
   country: string | null
   evaluated: boolean
   ai: BuyerAI | null
+  source?: 'buying_group' | 'discover'
+  contact_ref?: string | null
+  has_email?: string | null
+  has_mobile?: string | null
 }
 export interface AnalysisSignal {
   ref: string; id: string; title: string; description: string | null; category: string | null
@@ -147,3 +151,5 @@ export interface CampaignItem {
 }
 export interface Campaign { id: string; name: string; created_at: string; created_by: string; tone: string; product: string; touches: number; items: CampaignItem[]; warnings: string[]; ai_used: boolean; data_source: DataSource }
 export interface CampaignSummary { id: string; name: string; created_at: string; created_by: string; tone: string; touches: number; ai_used: boolean; accounts: number }
+
+export interface Contact { full_name: string | null; first_name: string | null; last_name: string | null; linkedin_url: string | null; email: string | null; work_phone: string | null; mobile: string | null; direct_dial: string | null; job_title: string | null; company: string | null; status: string | null }

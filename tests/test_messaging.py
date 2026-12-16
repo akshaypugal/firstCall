@@ -129,6 +129,7 @@ def test_message_needs_login_csrf_and_a_real_analysis(app, client, authed):
 def test_analysis_without_buyers_explains_why(app, authed, smarte):
     from gtm_studio.smarte import SmarteError
     smarte.fail["buying_group"] = SmarteError("no_data", "none")
+    smarte.fail["people_at_company"] = SmarteError("no_data", "none")  # and no Discover fallback either
     aid = make_analysis(authed)
     resp = message(authed, aid)
     assert resp.status_code == 422 and "buying group" in resp.get_json()["error"]["message"]

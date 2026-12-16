@@ -44,7 +44,7 @@ def _target(analysis: dict) -> tuple[dict | None, str]:
     if ranked:
         return min(ranked, key=lambda b: b["ai"]["rank"]), "Top-ranked buyer from the analysis's AI evaluation"
     if buyers:
-        return buyers[0], "First buyer in SMARTe's Buying Group order"
+        return buyers[0], ("First senior person from SMARTe Discover" if buyers[0].get("source") == "discover" else "First buyer in SMARTe's Buying Group order")
     return None, "No buyers in this analysis"
 
 

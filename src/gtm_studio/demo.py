@@ -240,7 +240,31 @@ class DemoClient:
                 "category": cat, "source": "Demo wire", "url": "https://example.com/news", "found_at": stamp.strftime("%Y-%m-%d %H:%M:%S"), "company": c["name"],
             })
         start = (page - 1) * size
-        return {"events": rows[start:start + size], "total": len(rows), "total_known": True, "has_more": len(rows) > start + size, "message": None, "domain": host}
+        return {"events": rows[start:start + size], "total": len(rows), "total_known": True, "has_more": len(rows) > start + size,
+                "message": None if c else "Demo mode: only the synthetic example.com companies have signals. Run the server with SMARTE_MOCK off for real SMARTe data.", "domain": host, "company_guid": c["id"] if c else None}
+
+    def people_at_company(self, company_id, page_size=20):
+        c = self._find(company_id=company_id) if hasattr(self, "_find") else None
+        if not c:
+            return {"buyers": [], "total": 0}
+        rows = [("VP of Finance", "VP", "Finance"), ("Head of Revenue Operations", "Head", "Sales"), ("Director of IT", "Director", "Information Technology")]
+        return {"buyers": [{"id": f"{c['id']}-EXP{i + 1}", "title": t, "level": lvl, "function": fn, "sub_function": None, "country": c["country"], "has_email": "yes", "has_mobile": "maybe"}
+                           for i, (t, lvl, fn) in enumerate(rows[:page_size])], "total": len(rows)}
+
+    def enrich_person(self, experience_id):
+        from .smarte import SmarteError
+
+        if not str(experience_id or "").startswith("DEMO"):
+            raise SmarteError("no_data", "SMARTe has no contact details for this person.")
+        n = str(experience_id)[-1]
+        return {"full_name": f"Demo Person {n}", "first_name": "Demo", "last_name": f"Person {n}", "linkedin_url": None,
+                "email": f"demo.person{n}@example.com", "work_phone": "+1 555 0100", "mobile": None, "direct_dial": None,
+                "job_title": "Demo title", "company": "Demo company", "status": "demo"}
+
+    def subscribe_signals(self, domain, company_guid):
+        from .smarte import clean_domain
+
+        return {"domain": clean_domain(domain), "status": "already_subscribed", "message": "Demo mode: no real SMARTe subscription was made."}
 
     def buying_group(self, company_id=None, name=None, website=None, page_size=20):
         c = self._find(company_id, name, website)

@@ -110,7 +110,8 @@ def choose_target(llm, analysis: dict, buyer_ref: str | None) -> tuple[dict, dic
     if ranked:
         best = min(ranked, key=lambda b: b["ai"]["rank"])
         return best, {"method": "analysis_rank", "label": "Top-ranked buyer from this analysis's AI evaluation (the panel was unavailable)", "votes": [], "tally": {}}
-    return buyers[0], {"method": "smarte_buying_group", "label": "First buyer in SMARTe's Buying Group order (no AI available)", "votes": [], "tally": {}}
+    label = "First senior person from SMARTe Discover (no AI available)" if buyers[0].get("source") == "discover" else "First buyer in SMARTe's Buying Group order (no AI available)"
+    return buyers[0], {"method": "smarte_buying_group", "label": label, "votes": [], "tally": {}}
 
 
 def _template(analysis: dict, buyer: dict, signals: list[dict], tone: str, product: str) -> dict:
