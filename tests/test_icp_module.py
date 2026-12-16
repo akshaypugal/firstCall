@@ -142,3 +142,10 @@ def test_every_industry_alias_points_at_a_real_smarte_name():
 
     assert len(set(INDUSTRIES)) == 100
     assert {name for names in _ALIASES.values() for name in names} <= set(INDUSTRIES)
+
+
+@pytest.mark.edge
+@pytest.mark.parametrize("text,country", [("US fintech", {"include": ["United States"]}), ("fintech companies like us", None)])
+def test_parse_restores_a_country_the_ai_dropped(authed, llm, text, country):
+    llm.replies.append({"companyFilters": {"companyKeywords": {"include": ["fintech"]}}})
+    assert post(authed, "/api/icp/parse", {"text": text}).get_json()["filters"]["company"].get("country") == country

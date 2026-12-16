@@ -8,8 +8,8 @@ from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
 
-from .smarte import SmarteError
 from .industries import match_industries
+from .smarte import SmarteError
 
 SOURCE_DEMO = "demo"
 

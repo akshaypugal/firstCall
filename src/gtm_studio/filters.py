@@ -184,6 +184,16 @@ def _scale(number: str, k: str | None) -> int:
     return value * 1000 if k else value
 
 
+def countries_in(text: str) -> list[str]:
+    """Countries named in the text. Two-letter "US" must be in capitals, so "companies like us" is not a country."""
+    found: list[str] = []
+    for alias, canonical in COUNTRY_ALIASES.items():
+        pattern = rf"(?<![A-Za-z]){re.escape(alias.upper() if alias == 'us' else alias)}(?![A-Za-z])"
+        if re.search(pattern, text, 0 if alias == "us" else re.I) and canonical not in found:
+            found.append(canonical)
+    return found[:MAX_VALUES]
+
+
 def heuristic_icp(text: str) -> dict:
     """A small keyword parser: countries, head count and industry words."""
     text = text or ""
