@@ -69,8 +69,11 @@ def logout():
 def index():
     """MirrorFish single-page app (built from frontend/ into static/mf). Falls back to the classic page if it is not built."""
     svc = _svc()
-    if (Path(current_app.static_folder) / "mf" / "assets" / "app.js").is_file():
-        return render_template("spa.html", csrf=session["csrf"], version=svc.cfg.commit)
+    entry = Path(current_app.static_folder) / "mf" / "assets" / "app.js"
+    if entry.is_file():
+        # Cache-bust on the build itself, not just the commit: a rebuild must never serve a cached
+        # app.js that points at chunk files the new build deleted.
+        return render_template("spa.html", csrf=session["csrf"], version=f"{svc.cfg.commit}-{int(entry.stat().st_mtime)}")
     return classic()
 
 

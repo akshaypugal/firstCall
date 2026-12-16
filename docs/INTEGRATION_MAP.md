@@ -17,6 +17,10 @@ Status: **existing** = was already in GTM Studio, **added** = built for MirrorFi
 | `POST /api/analyses` -> 202 `{job_id}` | added | runs the buyer analysis job (below) | Analyse buttons, command palette |
 | `GET /api/jobs/{id}` | added | SQLite | Progress panel (real step states and timings) |
 | `GET /api/analyses`, `/api/analyses/{id}`, `/api/analyses/latest` | added | SQLite | Buyer Discovery, Evidence Arena, Committee, palette |
+| `POST /api/icp/size` (`aggregateBy`) | extended | `POST /v2/discover/stats` (counts only, aggregated by one allow-listed field) | Discover: Market size card |
+| `POST /api/target/rank` | existing, now in new UI | `/v8/enrich/company` (+ technographics), Signals | Discover: Account scoring (60% fit, 40% signal heat) |
+| `POST /api/campaigns`, `GET /api/campaigns[/{id}]` | added | none new: reads saved analyses; 1 AI call per company for its 1 to 3 step sequence, template fallback | Campaigns (Execute) |
+| `GET /api/campaigns/{id}/export` | added | none | CSV for CRM import: company, job title, step drafts; no names, emails or phones; formula cells neutralised |
 | `POST /api/analyses/{id}/message` | added | MirrorFish buyer panel (3 AI calls in parallel) + 1 AI draft call; falls back to the SMARTe Buying Group order and a template | Buyer Discovery: Draft a first message |
 | `GET /api/overview` | added | counts over stored analyses | Overview |
 | `GET /api/analytics?from&until` | added | counts over stored analyses + pipeline | Reports & Analytics |

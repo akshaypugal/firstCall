@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { Check, Copy, Download, Linkedin, Mail, Megaphone, Phone, Plus } from 'lucide-react'
+import { Check, Copy, Download, Mail, Megaphone, MessageSquare, Phone, Plus } from 'lucide-react'
 import { ApiError, api } from '../api/client'
 import type { Campaign, CampaignItem, CampaignSummary, Job, PipelineCard } from '../api/types'
 import { StepList } from '../components/analysis'
@@ -11,7 +11,7 @@ import { Card, EmptyState, ErrorState, Notice, PageHeader, PriorityBadge, Segmen
 import { useResource } from '../hooks/useApi'
 import { stageLabel, timeAgo } from '../lib/format'
 
-const CH = { email: Mail, linkedin: Linkedin, call: Phone }
+const CH = { email: Mail, linkedin: MessageSquare, call: Phone }
 
 function Step({ s, n }: { s: NonNullable<CampaignItem['steps']>[number]; n: number }) {
   const [copied, setCopied] = useState(false)

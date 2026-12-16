@@ -5,7 +5,7 @@
 **App URL:** http://172.20.35.32
 
 ## Team
-<Name 1 (role)>, <Name 2 (role)>  |  Team size: <1, 2 or 3>
+SMARTe hackathon - Team 2  |  <Name 1 (role)>, <Name 2 (role)>  |  Team size: <1, 2 or 3>
 
 ## User
 Sellers (SDRs and AEs) at B2B companies who work accounts one by one and have to decide who to contact first.
@@ -28,6 +28,8 @@ Type "US fintech, 200 to 1,000 staff", get the market size and a list of account
   - Ranked buyers with AI-inferred role and priority, reasons, evidence, unknowns, counterpoints and linked signals
   - Titles, levels and functions only (SMARTe returns no names); CSV export
 - Buyer-targeted messaging (Engage)
+- Market sizing and account scoring on the Discover screen (Plan, Target)
+- Campaign builder with CRM CSV export (Execute; plans only, nothing is sent)
   - Who to target: you pick a buyer, or the MirrorFish buyer panel decides: three AI panelists (budget owner, internal champion, signal timing) each vote and cite a signal; the vote count is shown
   - Why they care and which signals link to them, from the analysis and the panel
   - First-touch draft in three tones, editable, copy only; `{{first_name}}` placeholder, never sent
