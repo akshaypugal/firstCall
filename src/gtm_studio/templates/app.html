@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="csrf" content="{{ csrf }}">
+<meta name="demo" content="{{ 'yes' if demo else 'no' }}">
+<title>GTM Studio</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+</head>
+<body>
+{% if demo %}<div class="banner" role="status">Demo data: placeholder companies, not SMARTe results. This server is running in development mode.</div>{% endif %}
+<header class="top">
+  <div class="brand">GTM <span>Studio</span></div>
+  <div class="who"><span>{{ user }}</span><button id="logout" class="link" type="button">Sign out</button></div>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="GTM stages">
+  <button role="tab" id="tab-plan" aria-controls="panel-plan" aria-selected="true" class="tab"><b>1</b> Plan <small>ICP builder</small></button>
+  <button role="tab" id="tab-target" aria-controls="panel-target" aria-selected="false" class="tab"><b>2</b> Target <small>Account ranking</small></button>
+  <button role="tab" id="tab-engage" aria-controls="panel-engage" aria-selected="false" class="tab"><b>3</b> Engage <small>Pre-call brief</small></button>
+</nav>
+
+<main>
+  <section id="panel-plan" role="tabpanel" aria-labelledby="tab-plan">
+    <h2>Describe your ideal customer</h2>
+    <p class="hint">Plain English is fine, for example: <em>US fintech, 200 to 1,000 staff</em>. We turn it into SMARTe Discover filters you can edit.</p>
+    <label for="icp-text" class="sr">Ideal customer description</label>
+    <textarea id="icp-text" rows="3" maxlength="1200" placeholder="Mid-size US fintech companies with 200 to 1,000 employees"></textarea>
+    <div class="row"><button id="icp-build" class="primary" type="button">Build filters</button></div>
+    <div id="plan-status" class="status" role="status" aria-live="polite"></div>
+
+    <div id="filters-box" hidden>
+      <h3>Filters <small id="filters-source"></small></h3>
+      <p id="filters-summary" class="hint"></p>
+      <label for="filters-json" class="sr">Filters as JSON</label>
+      <textarea id="filters-json" rows="9" spellcheck="false"></textarea>
+      <div class="row"><button id="icp-search" class="primary" type="button">Search SMARTe</button><span class="hint">Edit the JSON if you like. Unsupported fields are ignored and reported.</span></div>
+    </div>
+
+    <div id="size-box" class="cards" hidden></div>
+
+    <div id="results-box" hidden>
+      <h3>Matching accounts <small id="results-count"></small></h3>
+      <div class="scroll"><table id="results-table"><thead><tr><th><span class="sr">Select</span></th><th>Company</th><th>Country</th><th>Employees</th><th>Revenue</th></tr></thead><tbody></tbody></table></div>
+      <div class="row between">
+        <div class="pager"><button id="prev" type="button" class="ghost">Previous</button><span id="page-label"></span><button id="next" type="button" class="ghost">Next</button></div>
+        <div><span id="selected-count" class="hint">0 selected</span> <button id="go-rank" class="primary" type="button" disabled>Rank selected</button></div>
+      </div>
+      <p class="source">Source: SMARTe Discover.</p>
+    </div>
+  </section>
+
+  <section id="panel-target" role="tabpanel" aria-labelledby="tab-target" hidden>
+    <h2>Who to contact first</h2>
+    <p class="hint">Each account is scored 0 to 100: 60% how well it fits your ICP (SMARTe Enrich) and 40% how hot its buying signals are (SMARTe Signals). Up to 10 accounts at a time to protect credits.</p>
+    <div id="rank-empty" class="empty">Pick accounts in the Plan tab first, then choose “Rank selected”.</div>
+    <div id="rank-actions" hidden class="row"><button id="rank-run" class="primary" type="button">Rank accounts</button><span id="rank-note" class="hint"></span></div>
+    <div id="target-status" class="status" role="status" aria-live="polite"></div>
+    <div id="rank-list" class="stack"></div>
+  </section>
+
+  <section id="panel-engage" role="tabpanel" aria-labelledby="tab-engage" hidden>
+    <h2>Pre-call brief</h2>
+    <p class="hint">Facts come from SMARTe. AI turns them into a brief and a first-touch draft. Nothing is sent to anyone and no contact data is stored.</p>
+    <div class="grid2">
+      <div><label for="b-pick">Account from your list</label><select id="b-pick"><option value="">Choose an account…</option></select></div>
+      <div><label for="b-tone">Tone</label><select id="b-tone"><option value="friendly">Friendly</option><option value="direct">Direct</option><option value="formal">Formal</option></select></div>
+      <div><label for="b-name">Company name</label><input id="b-name" maxlength="120" placeholder="Or type a company you already know"></div>
+      <div><label for="b-site">Company website</label><input id="b-site" maxlength="120" placeholder="example.com"></div>
+    </div>
+    <label for="b-product">What do you sell? <small>(one sentence)</small></label>
+    <input id="b-product" maxlength="300" placeholder="A sales intelligence platform for B2B teams">
+    <div class="row"><button id="b-run" class="primary" type="button">Generate brief</button><button id="b-again" class="ghost" type="button" hidden>Regenerate</button></div>
+    <div id="engage-status" class="status" role="status" aria-live="polite"></div>
+    <div id="brief-out" hidden></div>
+  </section>
+</main>
+<footer class="foot">Data from SMARTe Discover, Enrich and Signals. AI text is marked “AI-written”. Review before use.</footer>
+<script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</body>
+</html>

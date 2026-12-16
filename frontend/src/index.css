@@ -1,0 +1,43 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root { color-scheme: dark; }
+html, body, #root { height: 100%; }
+body {
+  margin: 0;
+  font-family: Inter, ui-sans-serif, system-ui, 'Segoe UI', Roboto, sans-serif;
+  color: #e6ebf7;
+  background: #070a12;
+  background-image:
+    radial-gradient(900px 500px at 85% -10%, rgba(139, 92, 246, .16), transparent 60%),
+    radial-gradient(700px 480px at -10% 10%, rgba(34, 211, 238, .10), transparent 60%),
+    radial-gradient(700px 500px at 60% 110%, rgba(255, 107, 74, .10), transparent 60%);
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+}
+* { scrollbar-width: thin; scrollbar-color: #2a3858 transparent; }
+:focus-visible { outline: 2px solid #22d3ee; outline-offset: 2px; border-radius: 6px; }
+::selection { background: rgba(255, 107, 74, .35); }
+
+@layer components {
+  .glass { @apply rounded-2xl border border-white/[.07] bg-ink-850/70 backdrop-blur-md; }
+  .glass-hi { @apply rounded-2xl border border-cyan/20 bg-ink-800/70 backdrop-blur-md shadow-glow; }
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50; }
+  .btn-primary { @apply btn bg-gradient-to-r from-coral to-[#ff8a5c] text-ink-950 shadow-coral hover:brightness-110 active:brightness-95; }
+  .btn-ghost { @apply btn border border-white/10 bg-white/[.03] text-fg hover:bg-white/[.07]; }
+  .btn-cyan { @apply btn border border-cyan/30 bg-cyan/10 text-cyan-soft hover:bg-cyan/20; }
+  .input { @apply w-full rounded-xl border border-white/10 bg-ink-900/80 px-3 py-2 text-sm text-fg placeholder:text-fg-mute focus:border-cyan/50 focus:outline-none; }
+  .label { @apply mb-1 block text-xs font-medium uppercase tracking-wider text-fg-mute; }
+  .h-page { @apply text-2xl font-semibold tracking-tight text-fg; }
+  .muted { @apply text-sm text-fg-dim; }
+}
+
+.skeleton { background: linear-gradient(90deg, rgba(255,255,255,.04) 25%, rgba(255,255,255,.09) 37%, rgba(255,255,255,.04) 63%); background-size: 800px 100%; animation: shimmer 1.6s linear infinite; border-radius: 10px; }
+.grid-bg { background-image: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px); background-size: 36px 36px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
+}
+.react-flow__attribution { display: none; }
+.react-flow__controls button { background: #141d33; border-color: #2a3858; fill: #e6ebf7; }

@@ -1,0 +1,21 @@
+.env
+.env.*
+!.env.example
+node_modules/
+venv/
+.venv/
+__pycache__/
+*.pyc
+dist/
+build/
+.next/
+coverage/
+test-report.*
+prompt-log/
+# The brief requires prompt-log/prompt-log.md in the last commit, so keep this folder tracked.
+!prompt-log/
+.pytest_cache/
+.claude/
+.commit
+
+data/

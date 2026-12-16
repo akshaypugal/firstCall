@@ -1,0 +1,22 @@
+[Unit]
+Description=GTM Studio (SMARTe AI Hackathon)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=team2admin
+WorkingDirectory=/home/team2admin/gtm-studio
+Environment=PORT=80
+EnvironmentFile=/home/team2admin/gtm-studio/.env
+# Port 80 without running as root; set PORT in .env to use another port instead.
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+ExecStart=/home/team2admin/gtm-studio/.venv/bin/gunicorn --chdir src --workers 3 --threads 4 --timeout 60 --bind 0.0.0.0:${PORT} --access-logfile - wsgi:app
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+
+[Install]
+WantedBy=multi-user.target

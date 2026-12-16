@@ -1,0 +1,56 @@
+name: tests
+on: [push, pull_request, workflow_dispatch]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        if: hashFiles('requirements.txt') != ''
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run Python tests
+        if: hashFiles('requirements.txt') != ''
+        run: |
+          pip install -r requirements.txt pytest
+          pytest tests --junitxml=test-report.xml -q
+      - name: Set up Node
+        if: hashFiles('package.json') != ''
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Run Node tests
+        if: hashFiles('package.json') != ''
+        run: |
+          if [ -f package-lock.json ]; then npm ci; else npm install; fi
+          npm test
+      - name: Check at least 5 tests ran
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import glob, json, os, sys, xml.etree.ElementTree as ET
+          reports = set()
+          for pattern in ("test-report.xml", "junit.xml", "reports/**/*.xml", "test-results/**/*.xml"):
+              reports.update(glob.glob(pattern, recursive=True))
+          total, failed = 0, 0
+          for path in sorted(reports):
+              try:
+                  root = ET.parse(path).getroot()
+              except ET.ParseError:
+                  continue
+              cases = list(root.iter("testcase"))
+              total += len(cases)
+              failed += sum(1 for c in cases if c.find("failure") is not None or c.find("error") is not None)
+              print(f"{path}: {len(cases)} tests")
+          if os.path.exists("test-report.json"):
+              data = json.load(open("test-report.json"))
+              total += data.get("numTotalTests", 0)
+              failed += data.get("numFailedTests", 0)
+              print(f"test-report.json: {data.get('numTotalTests', 0)} tests")
+          print(f"Tests run: {total}, failed: {failed}")
+          if total < 5:
+              print("::error::At least 5 tests are required, and your test command must write a JUnit XML report.")
+              sys.exit(1)
+          PY
