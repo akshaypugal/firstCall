@@ -19,7 +19,7 @@ from .llm import LLMClient
 from .smarte import SmarteClient
 from .store import Store
 
-PUBLIC_ENDPOINTS = {"web.health", "web.login"}
+PUBLIC_ENDPOINTS = {"web.health", "web.login", "web.auth_check"}
 SAFE_METHODS = {"GET", "HEAD", "OPTIONS"}
 
 CSP = (

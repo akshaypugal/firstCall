@@ -6,7 +6,8 @@ market size and a list of matching accounts from SMARTe Discover.
 from __future__ import annotations
 
 from ..errors import AppError, from_smarte, llm_reason
-from ..filters import heuristic_icp, sanitize_filters
+from ..filters import MAX_VALUES, countries_in, heuristic_icp, sanitize_filters
+from ..industries import INDUSTRIES, match_industries
 from ..llm import LLMError
 from ..smarte import SmarteError
 
@@ -26,7 +27,26 @@ companyFilters may only use these keys:
 - multiNationalCompany, isSubsidiary: "Yes" or "No"
 personFilters may only use: seniorityLevel, department, jobTitleKeywords, workCountry, each {"include": [...], "exclude": [...]}.
 
-Rules: use full country names (United States, United Kingdom). Put niche descriptors such as "fintech" or "payments" in companyKeywords; use industry only for broad industry names. Always send both min and max. Leave personFilters empty unless the user names job roles. Never invent facts, and omit anything the user did not say."""
+Rules: use full country names (United States, United Kingdom). Put niche descriptors such as "fintech" or "payments" in companyKeywords; use industry only for broad industry names. Always include every country or place the user names ("US fintech" means country United States). Always send both min and max; for "over N" with no upper limit use max 10000000. Leave personFilters empty unless the user names job roles. Never invent facts, and omit anything the user did not say.
+industry values must be copied exactly from this list; if none fits, use companyKeywords instead:
+""" + "; ".join(INDUSTRIES)
+
+
+def _fix_industries(company: dict) -> list[str]:
+    """Maps industry names onto SMARTe's list in place. Returns the ones it could not match (left out)."""
+    unknown: list[str] = []
+    fixed: dict[str, list[str]] = {}
+    for side, values in (company.pop("industry", None) or {}).items():
+        names, missing = match_industries(values)
+        if names:
+            fixed[side] = names[:MAX_VALUES]
+        unknown += missing
+        if side == "include" and missing and not names and "include" not in company.get("companyKeywords", {}):
+            # Still search for what the user asked for, as a keyword, when nothing else describes the business.
+            company.setdefault("companyKeywords", {})["include"] = missing
+    if fixed:
+        company["industry"] = fixed
+    return unknown
 
 
 def describe(filters: dict) -> str:
@@ -60,6 +80,14 @@ def parse_icp(text: str, llm) -> dict:
         try:
             raw = llm.complete_json(PARSE_SYSTEM, f"<icp>{text}</icp>", max_tokens=600)
             filters, dropped = sanitize_filters({"company": raw.get("companyFilters"), "person": raw.get("personFilters")})
+            unknown = _fix_industries(filters["company"])
+            if unknown:
+                warnings.append(f"Not a SMARTe industry, so not used as one: {', '.join(unknown)}.")
+            places = ("country", "state", "city", "region")
+            countries = countries_in(text)
+            if filters["company"] and countries and not any(place in filters["company"] for place in places):
+                # The model sometimes drops the country, which would silently search the whole world.
+                filters["company"]["country"] = {"include": countries}
             summary = str(raw.get("summary") or "")[:300]
         except LLMError as exc:
             warnings.append(f"AI was not used because {llm_reason(exc)}. Basic keyword matching was used instead.")
@@ -83,6 +111,9 @@ def parse_icp(text: str, llm) -> dict:
 
 def _checked(raw_filters) -> dict:
     filters, dropped = sanitize_filters(raw_filters)
+    unknown = _fix_industries(filters["company"])
+    if unknown:
+        raise AppError("unknown_industry", f"SMARTe has no industry called: {', '.join(unknown)}. Use a SMARTe industry name, or move it to companyKeywords.", 422)
     if not filters["company"]:
         raise AppError("no_criteria", "Add at least one company filter before searching.", 400)
     return filters

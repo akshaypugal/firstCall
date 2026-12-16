@@ -1,0 +1,34 @@
+# Start:  docker compose up -d --build     Open:  http://localhost:8080
+# Needs a .env.docker in this folder first (see README, "Run with Docker").
+name: gtm-studio
+
+services:
+  backend:
+    build:
+      context: .
+      args:
+        GIT_COMMIT: ${GIT_COMMIT:-docker}
+    restart: unless-stopped
+    volumes:
+      - data:/data
+      # Mounted, and not named .env: compose would treat the $ signs in the password hashes as variables.
+      - type: bind
+        source: ./.env.docker
+        target: /app/.env
+        read_only: true
+        bind:
+          create_host_path: false
+    security_opt: ["no-new-privileges:true"]
+
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "${WEB_PORT:-8080}:8080"
+    security_opt: ["no-new-privileges:true"]
+
+volumes:
+  data:

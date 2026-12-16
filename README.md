@@ -83,6 +83,15 @@ First time on the server:
 
 Every deploy after that: `git push` to `main`, then on the server `bash deploy/deploy.sh`. It pulls `main`, installs dependencies, restarts the service and checks `GET /health`.
 
+### Run with Docker
+An alternative to the systemd service: `backend` (Flask and gunicorn) and `frontend` (nginx with the React build, forwarding everything else to the back end). Needs Docker with Compose v2.
+
+1. `cp .env.example .env.docker` and fill in `SMARTE_API_KEY`, `LLM_API_KEY` and `APP_LOGIN_SECRET`. Never commit it. On Linux, uid 1000 must be able to read it.
+2. `docker compose build`, then create a login: `docker compose run --rm --no-deps backend python scripts/create_user.py judge`. Put the printed `APP_USERS="..."` line in `.env.docker`, replacing the empty one.
+3. `docker compose up -d`, then open http://localhost:8080. Use another port with `WEB_PORT=80 docker compose up -d`.
+
+Use `.env.docker`, not `.env`: Compose reads `.env` itself and would print parts of the password hash in warnings. Set `COOKIE_SECURE=1` when the app is served over HTTPS. Analyses and the pipeline live in the `data` volume; `docker compose down -v` deletes them. After pulling new code: `docker compose up -d --build`.
+
 Local development uses clearly labelled demo data: `python scripts/dev.py`, then open http://127.0.0.1:8765. Never set `SMARTE_MOCK` on the real server.
 
 The React front end lives in `frontend/` and is built into `src/gtm_studio/static/mf/`, which is committed, so the server needs no Node.js. For live reload while developing, keep `scripts/dev.py` running and start `cd frontend && npm run dev`, then open http://127.0.0.1:5173. After changing it: `cd frontend && npm ci && npm run build`.

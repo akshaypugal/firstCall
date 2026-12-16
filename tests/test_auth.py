@@ -160,3 +160,8 @@ def test_app_page_loads_every_stylesheet_of_the_build(authed):
     hrefs = [part.split('"')[0] for part in body.split('<link rel="stylesheet" href="')[1:]]
     css = "".join(authed.get(href).get_data(as_text=True) for href in hrefs)
     assert "--tw-" in css and ".btn-primary" in css, "the app's own styles are missing from the page"
+
+
+def test_auth_check_tells_nginx_whether_the_user_is_signed_in(client, authed, app):
+    assert app.test_client().get("/auth-check").status_code == 401
+    assert authed.get("/auth-check").status_code == 204
