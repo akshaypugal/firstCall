@@ -138,3 +138,8 @@ def test_favicon_request_does_not_expire_the_open_login_form(client):
     resp = client.post("/login", data={"username": TEST_USER, "password": TEST_PASSWORD, "csrf_token": token})
     assert resp.status_code == 302
     assert client.get("/api/session").status_code == 200
+
+
+def test_auth_check_tells_nginx_whether_the_user_is_signed_in(client, authed, app):
+    assert app.test_client().get("/auth-check").status_code == 401
+    assert authed.get("/auth-check").status_code == 204
