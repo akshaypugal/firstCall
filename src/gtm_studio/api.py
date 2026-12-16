@@ -297,7 +297,7 @@ def export_campaign(campaign_id: str):
     if not found:
         raise AppError("not_found", "That campaign was not found.", 404)
     safe = "".join(ch if ch.isalnum() or ch in "-_" else "-" for ch in found["name"])[:60] or "campaign"
-    return Response(campaigns.to_csv(found), mimetype="text/csv", headers={"Content-Disposition": f'attachment; filename="mirrorfish-{safe}.csv"'})
+    return Response(campaigns.to_csv(found), mimetype="text/csv", headers={"Content-Disposition": f'attachment; filename="first-call-{safe}.csv"'})
 
 
 # ---- Dashboard, analytics -----------------------------------------------------------------------

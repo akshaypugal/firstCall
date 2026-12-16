@@ -50,7 +50,7 @@ function Dust() {
     g.setAttribute('position', new THREE.BufferAttribute(arr, 3))
     return g
   }, [])
-  return <points geometry={geo}><pointsMaterial color="#6f7b9b" size={0.02} transparent opacity={0.6} /></points>
+  return <points geometry={geo}><pointsMaterial color="#a89585" size={0.02} transparent opacity={0.6} /></points>
 }
 
 function Scene({ signals, buyers, companies, active }: CoreProps) {
@@ -71,15 +71,15 @@ function Scene({ signals, buyers, companies, active }: CoreProps) {
   })
   return (
     <group ref={group}>
-      <mesh ref={core}><icosahedronGeometry args={[0.72, 1]} /><meshStandardMaterial color="#ff6b4a" emissive="#ff6b4a" emissiveIntensity={0.9} wireframe /></mesh>
-      <mesh><sphereGeometry args={[0.45, 32, 32]} /><meshBasicMaterial color="#ff8f76" transparent opacity={0.35} /></mesh>
-      <mesh ref={shell}><icosahedronGeometry args={[1.05, 2]} /><meshBasicMaterial color="#8b5cf6" wireframe transparent opacity={0.12} /></mesh>
-      <mesh rotation={[Math.PI / 2 + 0.35, 0, 0]}><torusGeometry args={[2.1, 0.004, 8, 160]} /><meshBasicMaterial color="#22d3ee" transparent opacity={0.35} /></mesh>
-      <mesh rotation={[Math.PI / 2 - 0.5, 0, 0]}><torusGeometry args={[1.55, 0.004, 8, 160]} /><meshBasicMaterial color="#ff6b4a" transparent opacity={0.3} /></mesh>
-      <Nodes points={sig} color="#22d3ee" size={0.11} />
-      <Nodes points={buy} color="#ff8f76" size={0.12} />
-      <Nodes points={comp} color="#a78bfa" size={0.14} />
-      <Links from={buy} to={sig} color="#67e8f9" />
+      <mesh ref={core}><icosahedronGeometry args={[0.72, 1]} /><meshStandardMaterial color="#ff4d3d" emissive="#ff4d3d" emissiveIntensity={0.9} wireframe /></mesh>
+      <mesh><sphereGeometry args={[0.45, 32, 32]} /><meshBasicMaterial color="#ff8a7a" transparent opacity={0.35} /></mesh>
+      <mesh ref={shell}><icosahedronGeometry args={[1.05, 2]} /><meshBasicMaterial color="#c7b59b" wireframe transparent opacity={0.12} /></mesh>
+      <mesh rotation={[Math.PI / 2 + 0.35, 0, 0]}><torusGeometry args={[2.1, 0.004, 8, 160]} /><meshBasicMaterial color="#ffcf3a" transparent opacity={0.35} /></mesh>
+      <mesh rotation={[Math.PI / 2 - 0.5, 0, 0]}><torusGeometry args={[1.55, 0.004, 8, 160]} /><meshBasicMaterial color="#ff4d3d" transparent opacity={0.3} /></mesh>
+      <Nodes points={sig} color="#ffcf3a" size={0.11} />
+      <Nodes points={buy} color="#ff8a7a" size={0.12} />
+      <Nodes points={comp} color="#e9dec4" size={0.14} />
+      <Links from={buy} to={sig} color="#ffe08a" />
       <Dust />
     </group>
   )
@@ -89,8 +89,8 @@ export default function IntelligenceCore(props: CoreProps) {
   return (
     <Canvas dpr={[1, 1.75]} camera={{ position: [0, 1.2, 5.6], fov: 45 }} gl={{ antialias: true, alpha: true, powerPreference: 'low-power' }} aria-hidden>
       <ambientLight intensity={0.5} />
-      <pointLight position={[3, 3, 3]} intensity={30} color="#22d3ee" />
-      <pointLight position={[-3, -2, 2]} intensity={20} color="#ff6b4a" />
+      <pointLight position={[3, 3, 3]} intensity={30} color="#ffcf3a" />
+      <pointLight position={[-3, -2, 2]} intensity={20} color="#ff4d3d" />
       <Scene {...props} />
     </Canvas>
   )

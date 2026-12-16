@@ -6,7 +6,7 @@ import re
 import secrets
 from pathlib import Path
 
-from flask import Blueprint, current_app, jsonify, redirect, render_template, request, session, url_for
+from flask import Blueprint, current_app, g, jsonify, redirect, render_template, request, session, url_for
 
 from .auth import verify_login
 
@@ -23,6 +23,13 @@ def _login_token() -> str:
     if not session.get("csrf_login"):
         session["csrf_login"] = secrets.token_urlsafe(16)
     return session["csrf_login"]
+
+
+def _login_page(error: str | None = None) -> str:
+    # The page is self-contained, so no file has to be public. Its one inline script runs under a
+    # single-use nonce, which the app adds to the Content-Security-Policy of this response only.
+    g.script_nonce = secrets.token_urlsafe(16)
+    return render_template("login.html", csrf=_login_token(), error=error, nonce=g.script_nonce)
 
 
 @web.get("/health")
@@ -43,7 +50,7 @@ def login():
     if request.method == "GET":
         if session.get("user") in svc.cfg.users:
             return redirect(url_for("web.index"))
-        return render_template("login.html", csrf=_login_token(), error=None)
+        return _login_page()
 
     ip = request.remote_addr or "?"
     username = (request.form.get("username") or "").strip()[:64]
@@ -52,23 +59,34 @@ def login():
     expected = session.get("csrf_login") or ""
     key = f"{ip}|{username.lower()}"
 
-    def page(message: str, status: int):
-        return render_template("login.html", csrf=_login_token(), error=message), status
+    wants_json = request.headers.get("Accept") == "application/json"  # the page's script; a plain form post gets HTML
+
+    def refuse(code: str, message: str, status: int, **extra):
+        if wants_json:
+            return jsonify({"ok": False, "code": code, "message": message, "csrf": _login_token(), **extra}), status
+        return _login_page(message), status
+
+    def locked_for() -> int:
+        return max(svc.login_fails.retry_after(key), svc.ip_fails.retry_after(ip))
 
     if not expected or not hmac.compare_digest(token, expected):
-        return page("Your sign-in page expired. Please try again.", 400)
-    if svc.login_fails.count(key) >= svc.login_fails.limit or svc.ip_fails.count(ip) >= svc.ip_fails.limit:
-        return page("Too many failed attempts. Wait a few minutes and try again.", 429)
+        return refuse("expired", "Your sign-in page expired. Please try again.", 400)
+    if locked_for():
+        return refuse("locked", "Too many failed attempts. Wait a few minutes and try again.", 429, attempts_left=0, retry_after=locked_for())
     if not username or not password or not verify_login(svc.cfg.users, username, password):
         svc.login_fails.add(key)
         svc.ip_fails.add(ip)
-        return page("Wrong username or password.", 401)
+        # Counted the same way for names that do not exist, so it does not reveal which ones do.
+        left = max(0, svc.login_fails.limit - svc.login_fails.count(key))
+        return refuse("wrong", "Wrong username or password.", 401, attempts_left=left, retry_after=locked_for())
 
     svc.login_fails.reset(key)
     session.clear()
     session.permanent = True
     session["user"] = username
     session["csrf"] = secrets.token_urlsafe(24)
+    if wants_json:
+        return jsonify({"ok": True})
     return redirect(url_for("web.index"))
 
 
@@ -80,7 +98,7 @@ def logout():
 
 @web.get("/")
 def index():
-    """MirrorFish single-page app (built from frontend/ into static/mf). Falls back to the classic page if it is not built."""
+    """First Call single-page app (built from frontend/ into static/mf). Falls back to the classic page if it is not built."""
     build = Path(current_app.static_folder) / "mf"
     if (build / "assets" / "app.js").is_file():
         # Use the stylesheets the build lists: their names change between builds. Nothing here gets a ?v=:

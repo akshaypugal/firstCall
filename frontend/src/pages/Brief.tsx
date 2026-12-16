@@ -6,7 +6,7 @@ import { DemoNotice } from '../components/DemoNotice'
 import { Outcome, Warnings, useProduct, useRun } from '../components/studio'
 import { useToast } from '../components/toast'
 import { Card, EmptyState, PageHeader, Segmented, Spinner, Tag } from '../components/ui'
-import { VoiceInput, speak, stopSpeaking, useHandoff } from '../components/voice'
+import { speak, stopSpeaking, useHandoff } from '../components/voice'
 import { cleanDomain, copyText, timeAgo } from '../lib/format'
 
 const List = ({ title, items }: { title: string; items: string[] }) => items.length ? <Card><h2 className="mb-2 font-medium">{title}</h2><ul className="list-disc space-y-1.5 pl-4 text-sm text-fg-dim">{items.map((x) => <li key={x}>{x}</li>)}</ul></Card> : null
@@ -48,8 +48,8 @@ export default function Brief() {
       <Card hi className="mb-5">
         <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); void run(domain) }}>
           <div className="grid gap-4 md:grid-cols-2">
-            <div><label htmlFor="bd" className="label">Company website</label><VoiceInput id="bd" spoken="domain" className="input" maxLength={120} placeholder="e.g. ibm.com" value={domain} onChange={(e) => setDomain(e.target.value)} /></div>
-            <div><label htmlFor="bp" className="label">What you sell</label><VoiceInput id="bp" className="input" maxLength={300} placeholder="one line" value={product} onChange={(e) => setProduct(e.target.value)} /></div>
+            <div><label htmlFor="bd" className="label">Company website</label><input id="bd" className="input" maxLength={120} placeholder="e.g. ibm.com" value={domain} onChange={(e) => setDomain(e.target.value)} /></div>
+            <div><label htmlFor="bp" className="label">What you sell</label><input id="bp" className="input" maxLength={300} placeholder="one line" value={product} onChange={(e) => setProduct(e.target.value)} /></div>
           </div>
           <div className="flex flex-wrap items-center gap-3"><Segmented value={tone} onChange={setTone} options={[{ value: 'friendly', label: 'Friendly' }, { value: 'direct', label: 'Direct' }, { value: 'formal', label: 'Formal' }]} />
             <button className="btn-primary" disabled={r.busy || !domain.trim()}>{r.busy ? <Spinner /> : <FileText className="h-4 w-4" />}Prepare brief</button></div>

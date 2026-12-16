@@ -1,12 +1,11 @@
-import { createContext, useCallback, useContext, useEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowRight, Mic, Square, Volume2, VolumeX, X } from 'lucide-react'
+import { ArrowRight, Mic, Volume2, VolumeX, X } from 'lucide-react'
 import clsx from 'clsx'
 import { api } from '../api/client'
 import type { VoiceCommand } from '../api/types'
 import { useAnalysis } from './analysis'
-import { useToast } from './toast'
 import { Spinner } from './ui'
 
 // ---- Browser speech API (not in TypeScript's DOM types) ----------------------------------------
@@ -75,56 +74,6 @@ function useListener() {
   const stop = useCallback(() => mine.current?.stop(), [])
   useEffect(() => () => mine.current?.abort(), [])
   return { listening, listen, stop }
-}
-
-// ---- Dictation into any text field ----------------------------------------------------------------
-type Field = HTMLInputElement | HTMLTextAreaElement
-type Spoken = 'text' | 'domain' | 'domains'
-
-function tidy(text: string, as: Spoken) {
-  if (as === 'text') return text
-  const sites = text.toLowerCase().replace(/\s+(?:dot|point)\s+/g, '.').replace(/\s+(?:and|comma|then|next)\s+/g, ', ').replace(/[.!?]+$/, '')
-  return as === 'domain' ? sites.replace(/\s+/g, '') : sites
-}
-/** Sets the value the way typing does, so the field's own onChange handler runs. */
-function typeInto(el: Field, value: string) {
-  const proto = el instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype
-  Object.getOwnPropertyDescriptor(proto, 'value')!.set!.call(el, el.maxLength > 0 ? value.slice(0, el.maxLength) : value)
-  el.dispatchEvent(new Event('input', { bubbles: true }))
-}
-
-function FieldMic({ field, spoken, name, top }: { field: React.RefObject<Field>; spoken: Spoken; name: string; top: boolean }) {
-  const { listening, listen, stop } = useListener()
-  const toast = useToast()
-  const toggle = () => {
-    const el = field.current
-    if (!el) return
-    if (listening) { stop(); return }
-    const before = spoken === 'domain' ? '' : el.value.trim()
-    const join = spoken === 'domains' ? ', ' : ' '
-    listen({
-      continuous: spoken !== 'domain',
-      onText: (t) => typeInto(el, before ? `${before}${join}${tidy(t, spoken)}` : tidy(t, spoken)),
-      onDone: () => el.focus(),
-      onError: (message) => toast.push({ kind: 'error', title: 'Voice input', message }),
-    })
-  }
-  return (
-    <button type="button" onClick={toggle} aria-pressed={listening} aria-label={listening ? 'Stop dictation' : `Dictate: ${name}`} title={listening ? 'Stop' : 'Speak instead of typing'}
-      className={clsx('absolute right-1.5 grid h-7 w-7 place-items-center rounded-lg transition', top ? 'top-1.5' : 'top-1/2 -translate-y-1/2', listening ? 'animate-pulse bg-coral text-ink-950' : 'text-fg-mute hover:bg-white/10 hover:text-cyan')}>
-      {listening ? <Square className="h-3.5 w-3.5" /> : <Mic className="h-4 w-4" />}
-    </button>
-  )
-}
-
-/** A normal <input> with a microphone in it. */
-export function VoiceInput({ spoken = 'text', className, ...rest }: ComponentProps<'input'> & { spoken?: Spoken }) {
-  const ref = useRef<HTMLInputElement>(null)
-  return <div className="relative w-full min-w-0"><input {...rest} ref={ref} className={clsx(className, 'pr-10')} /><FieldMic field={ref} spoken={spoken} name={rest['aria-label'] ?? rest.placeholder ?? 'this field'} top={false} /></div>
-}
-export function VoiceArea({ spoken = 'text', className, ...rest }: ComponentProps<'textarea'> & { spoken?: Spoken }) {
-  const ref = useRef<HTMLTextAreaElement>(null)
-  return <div className="relative w-full min-w-0"><textarea {...rest} ref={ref} className={clsx(className, 'block pr-10')} /><FieldMic field={ref} spoken={spoken} name={rest['aria-label'] ?? rest.placeholder ?? 'this field'} top /></div>
 }
 
 // ---- Passing a request from one screen to another ----------------------------------------------------
@@ -208,7 +157,7 @@ export function VoiceProvider({ children }: { children: ReactNode }) {
                 onClick={() => { localStorage.setItem('mf.speak', replies ? 'off' : 'on'); if (replies) stopSpeaking(); setReplies(!replies) }}>{replies ? <Volume2 className="h-5 w-5" /> : <VolumeX className="h-5 w-5" />}</button>
               <div className="relative mx-auto my-4 grid h-28 w-28 place-items-center">
                 {listening && [0, 1, 2].map((i) => <motion.span key={i} className="absolute inset-0 rounded-full border border-coral/60" initial={{ scale: 0.7, opacity: 0.8 }} animate={{ scale: 1.7, opacity: 0 }} transition={{ duration: 2, repeat: Infinity, delay: i * 0.65 }} />)}
-                <button onClick={listening ? stop : hear} disabled={busy} aria-label={listening ? 'Finish speaking' : 'Start speaking'} className={clsx('relative grid h-20 w-20 place-items-center rounded-full text-ink-950 transition', listening ? 'bg-gradient-to-br from-coral to-[#ff8a5c] shadow-coral' : 'bg-gradient-to-br from-cyan to-violet shadow-glow')}>
+                <button onClick={listening ? stop : hear} disabled={busy} aria-label={listening ? 'Finish speaking' : 'Start speaking'} className={clsx('relative grid h-20 w-20 place-items-center rounded-full text-ink-950 transition', listening ? 'bg-coral shadow-coral' : 'bg-cyan shadow-glow')}>
                   {state === 'thinking' ? <Spinner className="h-7 w-7" /> : <Mic className="h-8 w-8" />}
                 </button>
               </div>

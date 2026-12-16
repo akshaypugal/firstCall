@@ -1,4 +1,4 @@
-"""Buyer-targeted message drafts: MirrorFish panel targeting, fallbacks, validation. Placeholder data only."""
+"""Buyer-targeted message drafts: First Call panel targeting, fallbacks, validation. Placeholder data only."""
 import json
 import threading
 import time

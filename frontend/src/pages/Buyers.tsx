@@ -73,7 +73,7 @@ function BuyerCard({ b, signals, recommended, index, analysisId, demo }: { b: Bu
 function exportCsv(a: Analysis) {
   const rows: (string | number | null)[][] = [['rank', 'title', 'level', 'function', 'sub_function', 'country', 'priority (AI)', 'role (AI)', 'why (AI)', 'supporting signals']]
   a.buyers.forEach((b) => rows.push([b.ai?.rank ?? '', b.title, b.level, b.function, b.sub_function, b.country, b.ai?.priority ?? '', b.ai ? humanRole(b.ai.role) : '', b.ai?.why ?? '', b.ai?.supporting_signals.join(' ') ?? '']))
-  download(`mirrorfish-${a.domain}-${a.created_at.slice(0, 10)}.csv`, toCsv(rows))
+  download(`first-call-${a.domain}-${a.created_at.slice(0, 10)}.csv`, toCsv(rows))
 }
 
 function AnalysisView({ a }: { a: Analysis }) {

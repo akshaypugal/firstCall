@@ -24,17 +24,17 @@ class Boundary extends Component<{ fallback: ReactNode; children: ReactNode }, {
 function StaticCore({ signals, buyers }: CoreProps) {
   return (
     <svg viewBox="0 0 200 200" className="h-full w-full" aria-hidden>
-      <defs><radialGradient id="cg"><stop offset="0" stopColor="#ff8f76" stopOpacity=".9" /><stop offset="1" stopColor="#ff6b4a" stopOpacity="0" /></radialGradient></defs>
-      <circle cx="100" cy="100" r="80" fill="none" stroke="#22d3ee" strokeOpacity=".3" />
-      <circle cx="100" cy="100" r="58" fill="none" stroke="#ff6b4a" strokeOpacity=".3" />
+      <defs><radialGradient id="cg"><stop offset="0" stopColor="#ff8a7a" stopOpacity=".9" /><stop offset="1" stopColor="#ff4d3d" stopOpacity="0" /></radialGradient></defs>
+      <circle cx="100" cy="100" r="80" fill="none" stroke="#ffcf3a" strokeOpacity=".3" />
+      <circle cx="100" cy="100" r="58" fill="none" stroke="#ff4d3d" strokeOpacity=".3" />
       <circle cx="100" cy="100" r="30" fill="url(#cg)" />
-      {Array.from({ length: Math.min(signals, 40) }).map((_, i, a) => { const t = (i / a.length) * Math.PI * 2; return <circle key={`s${i}`} cx={100 + Math.cos(t) * 80} cy={100 + Math.sin(t) * 80} r="2.2" fill="#22d3ee" /> })}
-      {Array.from({ length: Math.min(buyers, 40) }).map((_, i, a) => { const t = (i / a.length) * Math.PI * 2 + 0.4; return <circle key={`b${i}`} cx={100 + Math.cos(t) * 58} cy={100 + Math.sin(t) * 58} r="2.6" fill="#ff8f76" /> })}
+      {Array.from({ length: Math.min(signals, 40) }).map((_, i, a) => { const t = (i / a.length) * Math.PI * 2; return <circle key={`s${i}`} cx={100 + Math.cos(t) * 80} cy={100 + Math.sin(t) * 80} r="2.2" fill="#ffcf3a" /> })}
+      {Array.from({ length: Math.min(buyers, 40) }).map((_, i, a) => { const t = (i / a.length) * Math.PI * 2 + 0.4; return <circle key={`b${i}`} cx={100 + Math.cos(t) * 58} cy={100 + Math.sin(t) * 58} r="2.6" fill="#ff8a7a" /> })}
     </svg>
   )
 }
 
-/** The MirrorFish Intelligence Core. Node counts are the real numbers passed in; it never shows invented data. */
+/** The First Call Intelligence Core. Node counts are the real numbers passed in; it never shows invented data. */
 export function CoreStage(props: CoreProps) {
   const [mode, setMode] = useState<'pending' | '3d' | 'static'>('pending')
   useEffect(() => {

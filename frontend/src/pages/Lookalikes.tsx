@@ -6,7 +6,7 @@ import type { Lookalikes as Result } from '../api/types'
 import { DemoNotice } from '../components/DemoNotice'
 import { CompanyTable, Outcome, Warnings, useRun } from '../components/studio'
 import { Card, EmptyState, PageHeader, Spinner, Tag } from '../components/ui'
-import { VoiceArea, useHandoff } from '../components/voice'
+import { useHandoff } from '../components/voice'
 import { fmtNum } from '../lib/format'
 
 export default function Lookalikes() {
@@ -23,7 +23,7 @@ export default function Lookalikes() {
       <Card hi className="mb-5">
         <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); void run(domains) }}>
           <label htmlFor="seeds" className="label">Websites of your best customers</label>
-          <VoiceArea id="seeds" spoken="domains" rows={2} maxLength={2000} className="input resize-none text-base" placeholder="e.g. ibm.com, siemens.com" value={domains} onChange={(e) => setDomains(e.target.value)} />
+          <textarea id="seeds" rows={2} maxLength={2000} className="input resize-none text-base" placeholder="e.g. ibm.com, siemens.com" value={domains} onChange={(e) => setDomains(e.target.value)} />
           <button className="btn-primary" disabled={r.busy || !domains.trim()}>{r.busy ? <Spinner /> : <CopyPlus className="h-4 w-4" />}Find lookalikes</button>
         </form>
       </Card>

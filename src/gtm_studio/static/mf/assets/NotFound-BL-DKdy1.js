@@ -1,0 +1,1 @@
+import{a as e}from"./react-tXyQ5wBT.js";import{r as t}from"./ui-CyZl-xh_.js";import{i as n}from"./flow-o3LlnJsD.js";var r=n();function i(){return(0,r.jsx)(t,{title:`This page does not exist`,action:(0,r.jsx)(e,{to:`/`,className:`btn-cyan`,children:`Go to overview`}),children:`The link may be old or mistyped.`})}export{i as default};

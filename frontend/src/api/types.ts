@@ -1,4 +1,4 @@
-// Shapes returned by the GTM Studio / MirrorFish backend (src/gtm_studio/api.py). Nothing here is invented:
+// Shapes returned by the First Call backend (src/gtm_studio/api.py). Nothing here is invented:
 // every field is produced by a real route. Optional values are null when SMARTe or the AI did not provide them.
 
 export type DataSource = 'live' | 'demo'

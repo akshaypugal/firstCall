@@ -1,4 +1,4 @@
-"""MirrorFish buyer analysis: signals + SMARTe buying group + one structured AI evaluation.
+"""First Call buyer analysis: signals + SMARTe buying group + one structured AI evaluation.
 
 What comes from where (this is also shown in the UI):
 - Company facts: SMARTe Enrich.

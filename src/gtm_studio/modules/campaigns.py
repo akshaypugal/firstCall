@@ -174,7 +174,7 @@ def build(svc, user: str, spec: dict, job_id: str | None = None) -> str:
 
 
 EXPORT_COLUMNS = ("Company Name", "Company Domain Name", "Recipient Job Title", "Seniority", "Function", "Country", "Priority",
-                  "Step", "Day", "Channel", "Subject", "Body", "Signal", "Targeting", "Campaign", "MirrorFish Analysis")
+                  "Step", "Day", "Channel", "Subject", "Body", "Signal", "Targeting", "Campaign", "First Call Analysis")
 
 
 def to_csv(campaign: dict) -> str:

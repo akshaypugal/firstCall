@@ -10,7 +10,6 @@ import { useToast } from '../components/toast'
 import { Card, EmptyState, ErrorState, Notice, PageHeader, PriorityBadge, Segmented, Skeleton, Spinner, Tag } from '../components/ui'
 import { useResource } from '../hooks/useApi'
 import { copyText, stageLabel, timeAgo } from '../lib/format'
-import { VoiceInput } from '../components/voice'
 
 const CH = { email: Mail, linkedin: MessageSquare, call: Phone }
 
@@ -128,8 +127,8 @@ function Builder() {
               </ul>
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
-              <div><label htmlFor="cname" className="label">Campaign name</label><VoiceInput id="cname" className="input" maxLength={120} required value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Q1 fintech expansion" /></div>
-              <div><label htmlFor="cprod" className="label">What you sell</label><VoiceInput id="cprod" className="input" maxLength={300} value={product} onChange={(e) => setProduct(e.target.value)} placeholder="one line" /></div>
+              <div><label htmlFor="cname" className="label">Campaign name</label><input id="cname" className="input" maxLength={120} required value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Q1 fintech expansion" /></div>
+              <div><label htmlFor="cprod" className="label">What you sell</label><input id="cprod" className="input" maxLength={300} value={product} onChange={(e) => setProduct(e.target.value)} placeholder="one line" /></div>
               <div><span className="label">Tone</span><Segmented value={tone} onChange={setTone} options={[{ value: 'friendly', label: 'Friendly' }, { value: 'direct', label: 'Direct' }, { value: 'formal', label: 'Formal' }]} /></div>
               <div><span className="label">Touches</span><Segmented value={touches} onChange={setTouches} options={[{ value: '1', label: '1 · email' }, { value: '2', label: '2 · +LinkedIn' }, { value: '3', label: '3 · +follow-up' }]} /></div>
             </div>

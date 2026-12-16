@@ -6,7 +6,6 @@ import type { WinLossResult, WinLossRow } from '../api/types'
 import { DemoNotice } from '../components/DemoNotice'
 import { Outcome, Warnings, useRun } from '../components/studio'
 import { Card, EmptyState, PageHeader, Spinner, Stat } from '../components/ui'
-import { VoiceArea } from '../components/voice'
 
 function Rows({ title, rows, good }: { title: string; rows: WinLossRow[]; good: boolean }) {
   return (
@@ -38,8 +37,8 @@ export default function WinLoss() {
       <Card hi className="mb-5">
         <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); void r.run(() => api.post<WinLossResult>('/api/measure/win-loss', { won, lost })) }}>
           <div className="grid gap-4 md:grid-cols-2">
-            <div><label htmlFor="w" className="label">Won: company websites (up to 10)</label><VoiceArea id="w" spoken="domains" rows={4} maxLength={2000} className="input resize-none" placeholder="e.g. ibm.com, siemens.com" value={won} onChange={(e) => setWon(e.target.value)} /></div>
-            <div><label htmlFor="l" className="label">Lost: company websites (up to 10)</label><VoiceArea id="l" spoken="domains" rows={4} maxLength={2000} className="input resize-none" placeholder="e.g. sap.com, oracle.com" value={lost} onChange={(e) => setLost(e.target.value)} /></div>
+            <div><label htmlFor="w" className="label">Won: company websites (up to 10)</label><textarea id="w" rows={4} maxLength={2000} className="input resize-none" placeholder="e.g. ibm.com, siemens.com" value={won} onChange={(e) => setWon(e.target.value)} /></div>
+            <div><label htmlFor="l" className="label">Lost: company websites (up to 10)</label><textarea id="l" rows={4} maxLength={2000} className="input resize-none" placeholder="e.g. sap.com, oracle.com" value={lost} onChange={(e) => setLost(e.target.value)} /></div>
           </div>
           <button className="btn-primary" disabled={r.busy || !won.trim() || !lost.trim()}>{r.busy ? <Spinner /> : <Trophy className="h-4 w-4" />}Compare deals</button>
         </form>

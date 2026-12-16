@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Bar, BarChart, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { BellPlus, CalendarDays, ChevronLeft, ChevronRight, ExternalLink, Radar, Sparkles, X } from 'lucide-react'
 import clsx from 'clsx'
 import { ApiError, api, qs } from '../api/client'
@@ -11,10 +11,8 @@ import { DemoNotice } from '../components/DemoNotice'
 import { Card, EmptyState, ErrorState, Notice, PageHeader, Segmented, Skeleton, Spinner, Tag } from '../components/ui'
 import { useResource } from '../hooks/useApi'
 import { cleanDomain, daysAgo, fmtDate, fmtNum, parseStamp, timeAgo, today } from '../lib/format'
-import { VoiceInput } from '../components/voice'
 
 const RANGES = [{ value: '30', label: '30 days' }, { value: '90', label: '90 days' }, { value: '180', label: '180 days' }, { value: 'custom', label: 'Custom' }]
-const PALETTE = ['#22d3ee', '#ff6b4a', '#8b5cf6', '#34d399', '#fbbf24', '#f472b6', '#60a5fa', '#a3e635']
 const SIZE = 20
 
 export default function Signals() {
@@ -64,7 +62,7 @@ export default function Signals() {
           <div>
             <label htmlFor="dom" className="label">Company domain</label>
             <div className="flex gap-2">
-              <VoiceInput id="dom" spoken="domain" className="input" placeholder="e.g. ibm.com" value={input} onChange={(e) => setInput(e.target.value)} aria-invalid={!!inputErr} />
+              <input id="dom" className="input" placeholder="e.g. ibm.com" value={input} onChange={(e) => setInput(e.target.value)} aria-invalid={!!inputErr} />
               <button className="btn-primary shrink-0"><Radar className="h-4 w-4" />Fetch signals</button>
             </div>
             {inputErr && <p className="mt-1 text-xs text-bad">{inputErr}</p>}
@@ -110,7 +108,7 @@ export default function Signals() {
                 <ol className="relative space-y-2 border-l border-cyan/20 pl-5">
                   {list.map((e, i) => (
                     <motion.li key={e.id || `${e.title}-${i}`} initial={{ opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: Math.min(i * 0.03, 0.3) }} className="relative">
-                      <span className="absolute -left-[25px] top-4 h-2 w-2 rounded-full bg-cyan shadow-[0_0_10px_#22d3ee]" />
+                      <span className="absolute -left-[25px] top-4 h-2 w-2 rounded-full bg-cyan shadow-[0_0_10px_#ffcf3a]" />
                       <button onClick={() => setOpen(e)} className="w-full rounded-xl border border-white/[.05] p-3 text-left transition hover:border-cyan/30 hover:bg-white/[.02]">
                         <div className="flex flex-wrap items-center gap-2 text-xs text-fg-mute">{e.category && <Tag tone="cyan">{e.category}</Tag>}<span>{fmtDate(e.found_at)}</span>{e.source && <span>· {e.source}</span>}</div>
                         <div className="mt-1 text-sm">{e.title}</div>
@@ -139,9 +137,9 @@ export default function Signals() {
                   <ResponsiveContainer>
                     <BarChart data={cats} layout="vertical" margin={{ left: 0, right: 16 }}>
                       <XAxis type="number" hide allowDecimals={false} />
-                      <YAxis type="category" dataKey="label" width={130} tick={{ fill: '#a3aecb', fontSize: 12 }} axisLine={false} tickLine={false} />
-                      <Tooltip cursor={{ fill: 'rgba(255,255,255,.04)' }} contentStyle={{ background: '#0f1628', border: '1px solid #2a3858', borderRadius: 10 }} />
-                      <Bar dataKey="count" radius={[0, 6, 6, 0]} onClick={(d: { label?: string }) => d.label && setCat(d.label)}>{cats.map((_, i) => <Cell key={i} fill={PALETTE[i % PALETTE.length]} />)}</Bar>
+                      <YAxis type="category" dataKey="label" width={130} tick={{ fill: '#cdbfa9', fontSize: 12 }} axisLine={false} tickLine={false} />
+                      <Tooltip cursor={{ fill: 'rgba(255,255,255,.04)' }} contentStyle={{ background: '#1f090b', border: '1px solid #562026', borderRadius: 4, color: '#f5efd6' }} itemStyle={{ color: '#f5efd6' }} />
+                      <Bar dataKey="count" fill="#ffcf3a" radius={[0, 2, 2, 0]} onClick={(d: { label?: string }) => d.label && setCat(d.label)} />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>

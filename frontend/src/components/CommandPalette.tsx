@@ -1,14 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowRight, Building2, Mic, Radar, Search, Sparkles } from 'lucide-react'
+import { ArrowRight, Building2, Radar, Search, Sparkles } from 'lucide-react'
 import clsx from 'clsx'
 import { api } from '../api/client'
 import type { AnalysisSummary } from '../api/types'
 import { cleanDomain, timeAgo } from '../lib/format'
 import { NAV } from './nav'
 import { useAnalysis } from './analysis'
-import { useVoice } from './voice'
 
 interface Item { id: string; label: string; sub?: string; icon: React.ReactNode; run: () => void }
 
@@ -18,7 +17,6 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
   const [recent, setRecent] = useState<AnalysisSummary[]>([])
   const nav = useNavigate()
   const { start, busy } = useAnalysis()
-  const voice = useVoice()
   const input = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
@@ -69,7 +67,6 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
               <Search className="h-4 w-4 text-fg-mute" aria-hidden />
               <input ref={input} value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={onKey} placeholder="Search pages and analysed companies, or type a domain…"
                 aria-label="Search" className="h-12 w-full bg-transparent text-sm outline-none placeholder:text-fg-mute" />
-              <button aria-label="Speak a command" title="Speak a command" className="text-fg-mute hover:text-cyan" onClick={() => { onClose(); voice.open() }}><Mic className="h-4 w-4" /></button>
               <kbd className="rounded border border-white/10 px-1.5 text-[10px] text-fg-mute">ESC</kbd>
             </div>
             <ul role="listbox" className="max-h-[50vh] overflow-y-auto p-2">

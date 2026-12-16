@@ -1,5 +1,5 @@
 [Unit]
-Description=GTM Studio (SMARTe AI Hackathon)
+Description=First Call (SMARTe AI Hackathon)
 After=network-online.target
 Wants=network-online.target
 

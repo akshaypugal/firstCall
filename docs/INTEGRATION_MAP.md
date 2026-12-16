@@ -1,8 +1,8 @@
-# MirrorFish AI: frontend to backend integration map
+# First Call: frontend to backend integration map
 
 Every screen calls only this app's Flask backend (same origin, session cookie, `X-CSRF-Token` on writes).
 The backend alone calls SMARTe and the AI model; keys never reach the browser.
-Status: **existing** = was already in GTM Studio, **added** = built for MirrorFish, **not supported** = deliberately absent.
+Status: **existing** = was there before the new interface, **added** = built with it, **not supported** = deliberately absent.
 
 ## Endpoints
 
@@ -24,7 +24,7 @@ Status: **existing** = was already in GTM Studio, **added** = built for MirrorFi
 | `POST /api/signals/subscribe` | added | `POST signals.smarte.pro/signals/v1/domains/subscribe` `{company_guid, company_domain}` (verified live; 409 = already subscribed). Also called automatically when an analysed company has no news | Signals: Track button |
 | `POST /api/analyses/{id}/buyers/{ref}/contact` | added | `POST /v8/enrich/person` `{experienceId}` (verified live): name, work email, phones, LinkedIn. Not stored, not logged, never sent to AI; 40 per user per hour | Buyer card: Reveal contact |
 | (analysis buyers step fallback) | added | `POST /v2/discover/person` with `companyId` + seniority VP/Head/Director, when the Buying Group agent fails or is empty (live on 16 Dec: Buying Group returned 500 "404 NOT_FOUND" even for the docs' own sample) | Buyer discovery |
-| `POST /api/analyses/{id}/message` | added | MirrorFish buyer panel (3 AI calls in parallel) + 1 AI draft call; falls back to the SMARTe Buying Group order and a template | Buyer Discovery: Draft a first message |
+| `POST /api/analyses/{id}/message` | added | First Call buyer panel (3 AI calls in parallel) + 1 AI draft call; falls back to the SMARTe Buying Group order and a template | Buyer Discovery: Draft a first message |
 | `GET /api/overview` | added | counts over stored analyses | Overview |
 | `GET /api/analytics?from&until` | added | counts over stored analyses + pipeline | Reports & Analytics |
 | `GET/POST /api/pipeline`, `PATCH/DELETE /api/pipeline/{domain}` | added | SQLite | Opportunity Pipeline |

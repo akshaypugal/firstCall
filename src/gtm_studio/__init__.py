@@ -1,4 +1,4 @@
-"""GTM Studio: plan, target and engage with SMARTe data. See README.md."""
+"""First Call: plan, target and engage with SMARTe data. See README.md."""
 from __future__ import annotations
 
 import hmac
@@ -128,7 +128,8 @@ def create_app(config: Config | None = None, smarte=None, llm=None, store=None) 
 
     @app.after_request
     def harden(resp):
-        resp.headers["Content-Security-Policy"] = CSP
+        nonce = g.get("script_nonce")  # set by the sign-in page only
+        resp.headers["Content-Security-Policy"] = CSP.replace("script-src 'self'", f"script-src 'nonce-{nonce}'; font-src data:") if nonce else CSP
         resp.headers["X-Content-Type-Options"] = "nosniff"
         resp.headers["X-Frame-Options"] = "DENY"
         resp.headers["Referrer-Policy"] = "no-referrer"

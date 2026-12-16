@@ -1,10 +1,10 @@
-# GTM Studio: High-Level Design (HLD)
+# First Call: High-Level Design (HLD)
 
 Version 1.0 · SMARTe AI Hackathon build · Status: implemented, not yet verified against live SMARTe/OpenAI keys
 
 ## 1. Purpose and scope
 
-GTM Studio is one web app where a seller (SDR or AE) does the day-to-day go-to-market loop with SMARTe data and AI:
+First Call is one web app where a seller (SDR or AE) does the day-to-day go-to-market loop with SMARTe data and AI:
 
 | Stage | Module | Job |
 |---|---|---|
@@ -28,7 +28,7 @@ Real-time updates, webhooks, CRM sync, persistence.
 
 ```mermaid
 flowchart LR
-    U[Seller in browser] -->|HTTP, session cookie| APP[GTM Studio\nFlask + gunicorn]
+    U[Seller in browser] -->|HTTP, session cookie| APP[First Call\nFlask + gunicorn]
     APP -->|apikey| D[SMARTe Discover\napi.smarte.pro/v2]
     APP -->|apikey| E[SMARTe Enrich\napi.smarte.pro/v8]
     APP -->|Api-Key| S[SMARTe Signals\napi.smarte.pro/v1]
@@ -91,7 +91,7 @@ For one account: Enrich company, Signals (latest 10), Discover person preview (j
 ```mermaid
 sequenceDiagram
     participant B as Browser
-    participant A as GTM Studio
+    participant A as First Call
     participant S as SMARTe
     participant L as OpenAI
     B->>A: POST /api/target/rank (accounts, filters, CSRF)

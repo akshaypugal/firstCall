@@ -5,10 +5,10 @@ import type { TerritoryPlan } from '../api/types'
 import { DemoNotice } from '../components/DemoNotice'
 import { Outcome, Warnings, readMarket, useRun } from '../components/studio'
 import { Card, EmptyState, PageHeader, Segmented, Spinner, Stat } from '../components/ui'
-import { VoiceInput } from '../components/voice'
 import { download, fmtNum, toCsv } from '../lib/format'
 
-const COLORS = ['#22d3ee', '#8b5cf6', '#ff6b4a', '#34d399', '#fbbf24', '#f472b6', '#60a5fa', '#a3e635', '#fb923c', '#2dd4bf', '#c084fc', '#f87171']
+// Order checked for colour-blind separation on the dark surface
+const COLORS = ['#c4921a', '#9078e6', '#d25c94', '#d9702a', '#1f9e62', '#4f8fe0', '#d8433d', '#199b8b']
 const SPLITS = [{ value: 'companyCountry', label: 'Country' }, { value: 'companyRegion', label: 'Region' }, { value: 'industry', label: 'Industry' }, { value: 'globalHeadcount', label: 'Company size' }] as const
 const name = (s: TerritoryPlan['plan'][number]['segments'][number]) => (s.part ? `${s.label} (part ${s.part} of ${s.parts})` : s.label)
 
@@ -26,8 +26,8 @@ export default function Territories() {
       <Card hi className="mb-5">
         <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); void run() }}>
           <div className="grid gap-4 md:grid-cols-2">
-            <div><label htmlFor="tm" className="label">Market</label><VoiceInput id="tm" className="input" maxLength={600} placeholder="e.g. Software companies with 50 to 1,000 employees" value={market} onChange={(e) => setMarket(e.target.value)} /></div>
-            <div><label htmlFor="tr" className="label">Reps or teams, separated by commas</label><VoiceInput id="tr" className="input" maxLength={600} placeholder="e.g. East team, West team, Enterprise" value={reps} onChange={(e) => setReps(e.target.value)} /></div>
+            <div><label htmlFor="tm" className="label">Market</label><input id="tm" className="input" maxLength={600} placeholder="e.g. Software companies with 50 to 1,000 employees" value={market} onChange={(e) => setMarket(e.target.value)} /></div>
+            <div><label htmlFor="tr" className="label">Reps or teams, separated by commas</label><input id="tr" className="input" maxLength={600} placeholder="e.g. East team, West team, Enterprise" value={reps} onChange={(e) => setReps(e.target.value)} /></div>
           </div>
           <div className="flex flex-wrap items-center gap-3"><span className="label mb-0">Split by</span><Segmented value={split} onChange={setSplit} options={[...SPLITS]} />
             <button className="btn-primary" disabled={r.busy || market.trim().length < 3 || !reps.trim()}>{r.busy ? <Spinner /> : <Map className="h-4 w-4" />}Plan territories</button></div>
