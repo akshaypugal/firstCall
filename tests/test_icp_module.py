@@ -110,3 +110,35 @@ def test_market_size_reports_counts(authed):
     assert resp.status_code == 200
     assert stats["companies"] > 0 and stats["persons"] > stats["companies"]
     assert stats["breakdown"][0]["label"] == "United States"
+
+
+def test_parse_maps_everyday_industry_names_onto_smartes_list(authed, llm):
+    llm.replies.append({"companyFilters": {"industry": {"include": ["Financial Services"]}, "companyKeywords": {"include": ["fintech"]}}})
+    body = post(authed, "/api/icp/parse", {"text": "US fintech"}).get_json()
+    assert body["filters"]["company"]["industry"] == {"include": ["Finance and Insurance Services", "Banking"]}
+    assert body["warnings"] == []
+
+
+@pytest.mark.edge
+def test_parse_turns_an_unknown_industry_into_a_keyword(authed, llm):
+    llm.replies.append({"companyFilters": {"industry": {"include": ["Quantum Widgets"]}}})
+    body = post(authed, "/api/icp/parse", {"text": "quantum widgets"}).get_json()
+    assert body["filters"]["company"] == {"companyKeywords": {"include": ["Quantum Widgets"]}}
+    assert any("Quantum Widgets" in w for w in body["warnings"])
+
+
+@pytest.mark.edge
+def test_search_corrects_or_explains_edited_industry_names(authed):
+    ok = post(authed, "/api/icp/search", {"filters": {"company": {"industry": {"include": ["banking", "oil & gas"]}}}})
+    assert ok.status_code == 200
+    assert ok.get_json()["filters"]["company"]["industry"] == {"include": ["Banking", "Oil and Gas"]}
+    bad = post(authed, "/api/icp/search", {"filters": {"company": {"industry": {"include": ["Quantum Widgets"]}}}})
+    assert bad.status_code == 422
+    assert "Quantum Widgets" in bad.get_json()["error"]["message"]
+
+
+def test_every_industry_alias_points_at_a_real_smarte_name():
+    from gtm_studio.industries import _ALIASES, INDUSTRIES
+
+    assert len(set(INDUSTRIES)) == 100
+    assert {name for names in _ALIASES.values() for name in names} <= set(INDUSTRIES)

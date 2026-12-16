@@ -9,6 +9,7 @@ from __future__ import annotations
 from datetime import datetime, timedelta, timezone
 
 from .smarte import SmarteError
+from .industries import match_industries
 
 SOURCE_DEMO = "demo"
 
@@ -58,7 +59,8 @@ def _matches(company: dict, filters: dict) -> bool:
     if countries and company["country"].lower() not in countries:
         return False
     words = _include(filters, "industry") + _include(filters, "companyKeywords")
-    haystack = f"{company['industry']} {company['keywords']}".lower()
+    smarte_names = " ".join(match_industries([company["industry"]])[0])
+    haystack = f"{company['industry']} {smarte_names} {company['keywords']}".lower()
     if words and not any(w in haystack or haystack in w for w in words):
         return False
     head = (filters.get("globalHeadCount") or {}).get("custom")
