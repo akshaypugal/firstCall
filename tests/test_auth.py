@@ -129,3 +129,12 @@ def test_api_requests_are_rate_limited(app, smarte, llm):
     codes = [post(small, "/api/icp/parse", {"text": ""}).status_code for _ in range(5)]
     assert codes[:3] == [400, 400, 400]
     assert codes[3:] == [429, 429]
+
+
+@pytest.mark.edge
+def test_favicon_request_does_not_expire_the_open_login_form(client):
+    token = _login_token(client)
+    client.get("/favicon.ico", follow_redirects=True)  # browsers ask for this right after the page
+    resp = client.post("/login", data={"username": TEST_USER, "password": TEST_PASSWORD, "csrf_token": token})
+    assert resp.status_code == 302
+    assert client.get("/api/session").status_code == 200

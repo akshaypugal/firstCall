@@ -107,7 +107,9 @@ def create_app(config: Config | None = None, smarte=None, llm=None, store=None) 
         svc: Services = app.extensions["gtm"]
         user = session.get("user")
         if not user or user not in svc.cfg.users:
-            session.clear()
+            # Drop the login only; clearing everything would also expire an open sign-in form.
+            session.pop("user", None)
+            session.pop("csrf", None)
             return _unauthorized()
         if request.method not in SAFE_METHODS:
             origin = request.headers.get("Origin")

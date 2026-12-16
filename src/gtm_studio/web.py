@@ -28,7 +28,9 @@ def login():
     if request.method == "GET":
         if session.get("user") in svc.cfg.users:
             return redirect(url_for("web.index"))
-        session["csrf_login"] = secrets.token_urlsafe(16)
+        # Keep the current token: a second load (favicon redirect, another tab) must not expire an open form.
+        if not session.get("csrf_login"):
+            session["csrf_login"] = secrets.token_urlsafe(16)
         return render_template("login.html", csrf=session["csrf_login"], error=None)
 
     ip = request.remote_addr or "?"
