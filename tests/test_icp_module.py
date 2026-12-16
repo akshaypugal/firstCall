@@ -110,3 +110,13 @@ def test_market_size_reports_counts(authed):
     assert resp.status_code == 200
     assert stats["companies"] > 0 and stats["persons"] > stats["companies"]
     assert stats["breakdown"][0]["label"] == "United States"
+
+
+@pytest.mark.edge
+@pytest.mark.parametrize("page", ["abc", [1], None, -3])
+def test_search_with_a_bad_page_number_shows_the_first_page(authed, page):
+    body = {"filters": {"company": {"country": {"include": ["United States"]}}}, "page": page, "pageSize": "x"}
+    resp = post(authed, "/api/icp/search", body)
+    assert resp.status_code == 200
+    result = resp.get_json()["result"]
+    assert result["page"] == 1 and result["items"]

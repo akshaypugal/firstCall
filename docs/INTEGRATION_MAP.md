@@ -12,7 +12,7 @@ Status: **existing** = was already in GTM Studio, **added** = built for MirrorFi
 | `GET /api/session` | existing, extended | config | Top bar AI status, Settings, data-mode banners |
 | `POST /api/icp/parse` | existing | AI (rules fallback) | Discover Companies |
 | `POST /api/icp/search` | existing, `sortBy`/`sortOrder` added | SMARTe Discover `POST /v2/discover/company` (preview) | Discover Companies |
-| `POST /api/icp/size`, `/api/target/rank`, `/api/brief` | existing | Discover stats, Enrich, Signals, AI | Classic view at `/classic` |
+| `POST /api/icp/size`, `/api/target/rank`, `/api/brief` | existing | Discover stats, Enrich, Signals, AI | Discover, Pre-call Brief, classic view at `/classic` |
 | `GET /api/signals?domain&from&until&page&size` | added | SMARTe Signals `GET signals.smarte.pro/api/v1/companies/{domain}/fetch/news_events` (header `Api-Key`, `SMARTE_SIGNALS_API_KEY`) | Signals Intelligence |
 | `POST /api/analyses` -> 202 `{job_id}` | added | runs the buyer analysis job (below) | Analyse buttons, command palette |
 | `GET /api/jobs/{id}` | added | SQLite | Progress panel (real step states and timings) |
@@ -28,6 +28,15 @@ Status: **existing** = was already in GTM Studio, **added** = built for MirrorFi
 | `GET /api/overview` | added | counts over stored analyses | Overview |
 | `GET /api/analytics?from&until` | added | counts over stored analyses + pipeline | Reports & Analytics |
 | `GET/POST /api/pipeline`, `PATCH/DELETE /api/pipeline/{domain}` | added | SQLite | Opportunity Pipeline |
+| `POST /api/voice/command` | added | none for most commands; Enrich company for a spoken name; AI only when no rule matches | Speak button, Alt + V |
+| `POST /api/plan/lookalikes` | added | Enrich company + technographics per seed, then Discover company | Lookalike Accounts |
+| `POST /api/plan/competitors` | added | Discover company and stats with the technographics filter, 1 AI call for talking points | Competitor Customers |
+| `POST /api/target/territories` | added | Discover stats | Territory Planner |
+| `GET /api/alerts`, `POST /api/alerts/scan`, `/api/alerts/read` | added | Signals `news_events` per pipeline company (max 15) | Signal Alerts |
+| `GET/POST /api/playbooks`, `GET /api/playbooks/{id}`, `PATCH /api/playbooks/{id}/tasks/{n}` | added | saved analysis + 1 AI call | Account Playbooks |
+| `POST /api/audiences` | added | Enrich company (max 25), 1 AI call for ad copy | Ad Audiences |
+| `POST /api/crm/audit`, `/api/crm/enrich`, `/api/crm/apply` | added | Enrich company for the chosen rows (max 25); audit and apply call nothing. Audit and apply accept up to 1 MB | CRM Data Quality |
+| `POST /api/measure/win-loss` | added | Enrich company + technographics per deal (max 20) | Win/Loss Patterns |
 
 ## Buyer analysis job (`modules/buyers.py`)
 

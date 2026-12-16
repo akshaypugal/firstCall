@@ -74,7 +74,7 @@ def _iso_date(value, name: str) -> str | None:
 def _int(value, default: int, low: int, high: int) -> int:
     try:
         return max(low, min(int(value), high))
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         return default
 
 
@@ -374,7 +374,7 @@ def icp_parse():
 @api.post("/icp/search")
 def icp_search():
     data = _body()
-    out = icp.search(_svc().smarte, data.get("filters"), data.get("page", 1), data.get("pageSize", 10), data.get("sortBy"), data.get("sortOrder", "asc"))
+    out = icp.search(_svc().smarte, data.get("filters"), _int(data.get("page"), 1, 1, 500), _int(data.get("pageSize"), 10, 1, 50), data.get("sortBy"), data.get("sortOrder", "asc"))
     return jsonify({**out, "data_source": _svc().smarte.source})
 
 

@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="csrf" content="{{ csrf }}">
 <title>MirrorFish AI</title>
-<link rel="stylesheet" href="{{ url_for('static', filename='mf/assets/app.css') }}?v={{ version }}">
-</head>
+{% for href in styles %}<link rel="stylesheet" href="{{ href }}">
+{% endfor %}</head>
 <body>
 <noscript>MirrorFish AI needs JavaScript. The classic view at /classic works without the new interface.</noscript>
 <div id="root"></div>
-<script type="module" src="{{ url_for('static', filename='mf/assets/app.js') }}?v={{ version }}"></script>
+<script type="module" src="{{ url_for('static', filename='mf/assets/app.js') }}"></script>
 </body>
 </html>

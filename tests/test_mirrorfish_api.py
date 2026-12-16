@@ -258,3 +258,11 @@ def test_latest_analysis_lookup(authed, llm):
     saved = analyse(authed)
     assert authed.get(f"/api/analyses/latest?domain={DOMAIN}").get_json()["analysis"]["id"] == saved["id"]
     assert authed.get("/api/analyses/nope").status_code == 404
+
+
+@pytest.mark.edge
+def test_adding_an_analysed_company_again_keeps_its_analysis(authed, app):
+    app.extensions["gtm"].store.add_to_pipeline("example.com", "Example", "high", "analysis-1", "judge")
+    card = post(authed, "/api/pipeline", {"domain": "example.com"}).get_json()["card"]
+    assert card["analysis_id"] == "analysis-1"
+    assert card["company_name"] == "Example"

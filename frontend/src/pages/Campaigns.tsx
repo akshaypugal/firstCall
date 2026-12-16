@@ -9,14 +9,19 @@ import { DemoNotice } from '../components/DemoNotice'
 import { useToast } from '../components/toast'
 import { Card, EmptyState, ErrorState, Notice, PageHeader, PriorityBadge, Segmented, Skeleton, Spinner, Tag } from '../components/ui'
 import { useResource } from '../hooks/useApi'
-import { stageLabel, timeAgo } from '../lib/format'
+import { copyText, stageLabel, timeAgo } from '../lib/format'
+import { VoiceInput } from '../components/voice'
 
 const CH = { email: Mail, linkedin: MessageSquare, call: Phone }
 
 function Step({ s, n }: { s: NonNullable<CampaignItem['steps']>[number]; n: number }) {
   const [copied, setCopied] = useState(false)
+  const toast = useToast()
   const Icon = CH[s.channel]
-  const copy = async () => { try { await navigator.clipboard.writeText(s.subject ? `Subject: ${s.subject}\n\n${s.body}` : s.body); setCopied(true); setTimeout(() => setCopied(false), 1500) } catch { /* ignore */ } }
+  const copy = async () => {
+    if (await copyText(s.subject ? `Subject: ${s.subject}\n\n${s.body}` : s.body)) { setCopied(true); setTimeout(() => setCopied(false), 1500) }
+    else toast.push({ kind: 'error', title: 'Could not copy', message: 'Select the text and copy it by hand.' })
+  }
   return (
     <li className="rounded-xl border border-white/[.06] p-3">
       <div className="mb-1 flex items-center gap-2 text-xs text-fg-mute"><Icon className="h-3.5 w-3.5 text-cyan" />Step {n} · day {s.day} · {s.channel}
@@ -123,8 +128,8 @@ function Builder() {
               </ul>
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
-              <div><label htmlFor="cname" className="label">Campaign name</label><input id="cname" className="input" maxLength={120} required value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Q1 fintech expansion" /></div>
-              <div><label htmlFor="cprod" className="label">What you sell</label><input id="cprod" className="input" maxLength={300} value={product} onChange={(e) => setProduct(e.target.value)} placeholder="one line" /></div>
+              <div><label htmlFor="cname" className="label">Campaign name</label><VoiceInput id="cname" className="input" maxLength={120} required value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Q1 fintech expansion" /></div>
+              <div><label htmlFor="cprod" className="label">What you sell</label><VoiceInput id="cprod" className="input" maxLength={300} value={product} onChange={(e) => setProduct(e.target.value)} placeholder="one line" /></div>
               <div><span className="label">Tone</span><Segmented value={tone} onChange={setTone} options={[{ value: 'friendly', label: 'Friendly' }, { value: 'direct', label: 'Direct' }, { value: 'formal', label: 'Formal' }]} /></div>
               <div><span className="label">Touches</span><Segmented value={touches} onChange={setTouches} options={[{ value: '1', label: '1 · email' }, { value: '2', label: '2 · +LinkedIn' }, { value: '3', label: '3 · +follow-up' }]} /></div>
             </div>

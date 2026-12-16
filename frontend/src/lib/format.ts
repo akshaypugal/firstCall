@@ -35,6 +35,32 @@ export const humanRole = (r: string | null | undefined) => (r ? r.replace(/_/g, 
 export const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 export const stageLabel = (s: string) => cap(s.replace(/_/g, ' '))
 
+/** Copies text. Browsers hide navigator.clipboard on plain http:// pages, so fall back to a hidden text box. */
+export async function copyText(text: string): Promise<boolean> {
+  try {
+    await navigator.clipboard.writeText(text)
+    return true
+  } catch { /* not available or refused: use the fallback */ }
+  const box = document.createElement('textarea')
+  box.value = text
+  box.setAttribute('readonly', '')
+  box.style.cssText = 'position:fixed;top:0;opacity:0'
+  document.body.appendChild(box)
+  box.select()
+  try { return document.execCommand('copy') } catch { return false } finally { box.remove() }
+}
+
+/** A Discover filter value in words: {custom:{min:200,max:1000}} -> "200 to 1,000". */
+export function filterText(value: unknown): string {
+  if (Array.isArray(value)) return value.map(filterText).join(', ')
+  if (value && typeof value === 'object') {
+    const v = value as Record<string, unknown>
+    if (typeof v.min === 'number' && typeof v.max === 'number') return v.max >= 10_000_000 ? `${fmtNum(v.min)} or more` : `${fmtNum(v.min)} to ${fmtNum(v.max)}`
+    return Object.entries(v).map(([k, x]) => (k === 'include' || k === 'custom' || k === 'predefined' ? filterText(x) : `${k} ${filterText(x)}`)).join(', ')
+  }
+  return String(value)
+}
+
 export function toCsv(rows: (string | number | null)[][]): string {
   return rows.map((r) => r.map((c) => `"${String(c ?? '').replace(/"/g, '""')}"`).join(',')).join('\n')
 }
