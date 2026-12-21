@@ -1,0 +1,239 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="app.css">
+<style>
+  @font-face { font-family: 'Bebas Neue'; src: url('bebas.woff2') format('woff2'); font-weight: 400; }
+  html, body { width: 1920px; height: 1080px; overflow: hidden; background-attachment: scroll !important; }
+  .scene { position: absolute; inset: 0; display: none; }
+  .abs { position: absolute; }
+  .will { will-change: transform, opacity; }
+  .caret { display: inline-block; width: 3px; height: 1.1em; background: #ffcf3a; vertical-align: -0.15em; margin-left: 2px; }
+</style>
+</head>
+<body>
+<div class="grid-bg" style="position:absolute;inset:0;pointer-events:none"></div>
+<div id="stage" class="relative" style="width:1920px;height:1080px">
+
+  <!-- 1 HOOK -->
+  <section id="s1" class="scene">
+    <div id="s1count" class="abs will w-full text-center font-display text-fg" style="top:330px;font-size:260px;line-height:1;letter-spacing:.01em">0</div>
+    <div id="s1label" class="abs will w-full text-center text-3xl uppercase tracking-[.3em] text-fg-dim" style="top:640px">people in SMARTe's US data</div>
+    <div id="s1q" class="abs will w-full text-center font-display uppercase text-fg" style="top:300px;font-size:230px;line-height:.86">
+      <div id="s1q1">Who do you call</div>
+      <div id="s1q2" class="text-cyan">first?</div>
+    </div>
+  </section>
+
+  <!-- 2 REVEAL -->
+  <section id="s2" class="scene">
+    <div class="abs w-full flex flex-col items-center" style="top:190px">
+      <svg id="s2logo" viewBox="0 0 40 40" fill="none" class="will" style="width:260px;height:260px">
+        <path id="s2rays" d="M20 4v5M8.7 8.7l3.5 3.5M31.3 8.7l-3.5 3.5M3.5 20h4.5M32 20h4.5" stroke="#ffcf3a" stroke-width="2.4" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>
+        <clipPath id="hz"><rect x="0" y="0" width="40" height="27"/></clipPath>
+        <g clip-path="url(#hz)"><path id="s2sun" d="M10 27a10 10 0 0120 0z" fill="#ffcf3a"/></g>
+        <path id="s2line1" d="M4 27h32" stroke="#ff4d3d" stroke-width="2.4" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>
+        <path id="s2line2" d="M11 33h18" stroke="#ff4d3d" stroke-width="2.4" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>
+      </svg>
+      <div id="s2title" class="will font-display uppercase text-fg" style="font-size:210px;line-height:.9;margin-top:10px">First Call</div>
+      <div id="s2tag" class="will font-display uppercase text-cyan" style="font-size:64px;letter-spacing:.04em;margin-top:6px">The right account, every morning.</div>
+      <div id="s2sub" class="will text-3xl text-fg-dim" style="margin-top:22px">An AI go-to-market studio on live SMARTe data</div>
+    </div>
+  </section>
+
+  <!-- 3 DISCOVER -->
+  <section id="s3" class="scene">
+    <div id="s3cap" class="abs will font-display uppercase text-fg" style="left:120px;top:330px;width:560px;font-size:150px;line-height:.88">Say who<br>you sell<br><span class="text-cyan">to.</span></div>
+    <div id="s3panel" class="abs will glass-hi p-10" style="left:760px;top:170px;width:1040px">
+      <div class="label" style="font-size:16px">Plan · Discover companies</div>
+      <div class="h-page" style="font-size:84px">Discover companies</div>
+      <div class="label mt-7" style="font-size:15px">Ideal customer profile</div>
+      <div class="input flex items-center" style="font-size:26px;padding:20px 22px;min-height:76px"><span id="s3type"></span><span id="s3caret" class="caret"></span></div>
+      <div class="mt-5 flex items-center gap-4">
+        <span id="s3btn" class="btn-primary will" style="font-size:22px;padding:14px 26px">Build filters and search</span>
+        <span class="text-lg text-fg-mute">SMARTe Discover</span>
+      </div>
+      <div class="mt-7 flex gap-3">
+        <span id="s3c0" class="will btn-cyan" style="font-size:20px;padding:10px 18px">Country · United States</span>
+        <span id="s3c1" class="will btn-cyan" style="font-size:20px;padding:10px 18px">Industry · Financial Services</span>
+        <span id="s3c2" class="will btn-cyan" style="font-size:20px;padding:10px 18px">Employees · 200–1,000</span>
+      </div>
+      <div class="mt-7 space-y-3">
+        <div id="s3r0" class="will glass flex items-center gap-6 px-6 py-4"><div class="flex-1"><div class="text-2xl font-semibold">Northwind Payments</div><div class="text-lg text-fg-mute">northwind.example.com · 420 employees · Series C</div></div><div class="w-48 h-3 rounded bg-white/10"><div id="s3b0" class="h-3 rounded bg-cyan" style="width:0"></div></div><div class="font-display text-4xl text-cyan w-16 text-right">92</div></div>
+        <div id="s3r1" class="will glass flex items-center gap-6 px-6 py-4"><div class="flex-1"><div class="text-2xl font-semibold">Lumen Ledger</div><div class="text-lg text-fg-mute">lumen.example.com · 760 employees · Series D</div></div><div class="w-48 h-3 rounded bg-white/10"><div id="s3b1" class="h-3 rounded bg-cyan" style="width:0"></div></div><div class="font-display text-4xl text-cyan w-16 text-right">84</div></div>
+        <div id="s3r2" class="will glass flex items-center gap-6 px-6 py-4"><div class="flex-1"><div class="text-2xl font-semibold">Orbit Treasury</div><div class="text-lg text-fg-mute">orbit.example.com · 295 employees · Series B</div></div><div class="w-48 h-3 rounded bg-white/10"><div id="s3b2" class="h-3 rounded bg-cyan" style="width:0"></div></div><div class="font-display text-4xl text-cyan w-16 text-right">77</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 BUYERS -->
+  <section id="s4" class="scene">
+    <div id="s4cap" class="abs will font-display uppercase text-fg" style="left:120px;top:300px;width:560px;font-size:132px;line-height:.9">The signal.<br>The buyer.<br><span class="text-cyan">The reason.</span></div>
+    <div id="s4panel" class="abs will glass-hi p-10" style="left:760px;top:150px;width:1040px">
+      <div class="label" style="font-size:16px">Target · Buyer discovery</div>
+      <div class="flex items-baseline gap-4"><div class="h-page" style="font-size:80px">Northwind Payments</div><div class="text-xl text-fg-mute">northwind.example.com</div></div>
+      <div id="s4sig" class="will mt-6 rounded-lg border border-cyan/40 bg-cyan/10 px-6 py-4">
+        <div class="text-base uppercase tracking-wider text-cyan">Funding &amp; IPO · 6 d ago · SMARTe Signals</div>
+        <div class="text-2xl mt-1">Opens a new round to expand lending</div>
+      </div>
+      <div class="relative mt-6 space-y-3" style="padding-left:56px">
+        <svg class="abs" style="left:0;top:-30px;width:60px;height:120px" viewBox="0 0 60 120"><path id="s4link" d="M30 0 V70 Q30 82 44 82 H60" stroke="#ffcf3a" stroke-width="4" fill="none" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" stroke-linecap="round"/></svg>
+        <div id="s4b0" class="will glass flex items-center gap-5 px-6 py-4"><div class="font-display text-4xl text-fg-mute w-8">1</div><div class="flex-1"><div class="text-2xl font-semibold">VP Sales</div><div class="text-lg text-fg-mute">VP · Sales</div></div><span class="rounded border border-coral/50 bg-coral/15 px-3 py-1 text-lg text-coral-soft">High priority</span></div>
+        <div id="s4b1" class="will glass flex items-center gap-5 px-6 py-4"><div class="font-display text-4xl text-fg-mute w-8">2</div><div class="flex-1"><div class="text-2xl font-semibold">Head of Revenue Operations</div><div class="text-lg text-fg-mute">Director · Operations</div></div><span class="rounded border border-white/15 px-3 py-1 text-lg text-fg-dim">Medium</span></div>
+        <div id="s4b2" class="will glass flex items-center gap-5 px-6 py-4"><div class="font-display text-4xl text-fg-mute w-8">3</div><div class="flex-1"><div class="text-2xl font-semibold">Director of Marketing</div><div class="text-lg text-fg-mute">Director · Marketing</div></div><span class="rounded border border-white/15 px-3 py-1 text-lg text-fg-dim">Medium</span></div>
+      </div>
+      <div id="s4why" class="will mt-6 flex items-center gap-6 rounded-lg border border-white/10 bg-ink-900/80 px-6 py-5">
+        <div class="flex-1"><div class="label" style="font-size:14px">Why they care · AI</div><div class="text-2xl">New funding plus 80 sales hires: ramping them is now their problem.</div></div>
+        <span id="s4btn" class="btn-primary will" style="font-size:20px;padding:12px 22px">Draft first message</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 WORKSPACE -->
+  <section id="s5" class="scene">
+    <div id="s5cap" class="abs will w-full text-center font-display uppercase text-fg" style="top:90px;font-size:104px;line-height:.9">From plan to proof, <span class="text-cyan">in one workspace</span></div>
+    <div class="abs flex gap-5" style="left:120px;top:280px;width:1680px">
+      <div id="s5k0" class="will glass flex-1 p-7" style="height:450px"><div class="font-display text-6xl text-cyan">1</div><div class="font-display text-6xl uppercase">Plan</div><div class="mt-5 space-y-2 text-xl text-fg-dim"><div>Discover Companies</div><div>Lookalike Accounts</div><div>Competitor Customers</div><div>Audience Simulation</div></div></div>
+      <div id="s5k1" class="will glass flex-1 p-7" style="height:450px"><div class="font-display text-6xl text-cyan">2</div><div class="font-display text-6xl uppercase">Target</div><div class="mt-5 space-y-2 text-xl text-fg-dim"><div>Signals Intelligence</div><div>Signal Alerts</div><div>Buyer Discovery</div><div>Evidence Arena</div><div>Buying Committee</div><div>Territory Planner</div></div></div>
+      <div id="s5k2" class="will glass flex-1 p-7" style="height:450px"><div class="font-display text-6xl text-cyan">3</div><div class="font-display text-6xl uppercase">Engage</div><div class="mt-5 space-y-2 text-xl text-fg-dim"><div>Pre-call Brief</div></div></div>
+      <div id="s5k3" class="will glass flex-1 p-7" style="height:450px"><div class="font-display text-6xl text-cyan">4</div><div class="font-display text-6xl uppercase">Execute</div><div class="mt-5 space-y-2 text-xl text-fg-dim"><div>Opportunity Pipeline</div><div>Account Playbooks</div><div>Campaigns</div><div>Ad Audiences</div></div></div>
+      <div id="s5k4" class="will glass flex-1 p-7" style="height:450px"><div class="font-display text-6xl text-cyan">5</div><div class="font-display text-6xl uppercase">Measure</div><div class="mt-5 space-y-2 text-xl text-fg-dim"><div>CRM Data Quality</div><div>Win/Loss Patterns</div><div>Reports &amp; Analytics</div></div></div>
+    </div>
+    <div id="s5foot" class="abs will w-full text-center font-display uppercase tracking-[.06em] text-fg" style="top:810px;font-size:72px">21 screens <span class="text-coral">·</span> press <span class="text-cyan">Speak</span> and say it</div>
+  </section>
+
+  <!-- 6 OUTRO -->
+  <section id="s6" class="scene">
+    <div class="abs w-full flex flex-col items-center" style="top:230px">
+      <svg id="s6logo" viewBox="0 0 40 40" fill="none" class="will" style="width:200px;height:200px">
+        <path d="M20 4v5M8.7 8.7l3.5 3.5M31.3 8.7l-3.5 3.5M3.5 20h4.5M32 20h4.5" stroke="#ffcf3a" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M10 27a10 10 0 0120 0z" fill="#ffcf3a"/>
+        <path d="M4 27h32M11 33h18" stroke="#ff4d3d" stroke-width="2.4" stroke-linecap="round"/>
+      </svg>
+      <div id="s6title" class="will font-display uppercase text-fg" style="font-size:190px;line-height:.9;margin-top:10px">First Call</div>
+      <div id="s6tag" class="will font-display uppercase text-cyan" style="font-size:60px;letter-spacing:.04em">The right account, every morning.</div>
+      <div id="s6foot" class="will mt-10 text-2xl uppercase tracking-[.3em] text-fg-mute">SMARTe AI Hackathon · Team 2</div>
+    </div>
+  </section>
+</div>
+
+<script>
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const prog = (t, a, d) => clamp((t - a) / d);
+const eo = x => 1 - Math.pow(1 - x, 3);            // ease out cubic
+const eback = x => { const c = 1.6; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const $ = id => document.getElementById(id);
+const SCENES = [['s1', 0, 3], ['s2', 3, 6], ['s3', 6, 10], ['s4', 10, 14], ['s5', 14, 17.5], ['s6', 17.5, 20.01]];
+const OUT = 0.16; // every scene dips out over its last 0.16s, the next fades in after the cut
+
+// in: element enters at a over d seconds (rise dy px, optional scale from s0); scene exit handled by scene opacity
+function enter(id, t, a, d = 0.35, dy = 24, s0 = 1, back = false) {
+  const p = prog(t, a, d), e = back ? eback(p) : eo(p);
+  const el = $(id);
+  el.style.opacity = clamp(p * 1.6);
+  const s = s0 + (1 - s0) * e;
+  el.style.transform = `translateY(${(1 - e) * dy}px) scale(${s})`;
+}
+
+function render(t) {
+  for (const [id, a, b] of SCENES) {
+    const el = $(id);
+    const on = t >= a && t < b;
+    el.style.display = on ? 'block' : 'none';
+    if (on) {
+      const fin = a === 0 ? 1 : prog(t, a, 0.14);
+      const fout = 1 - prog(t, b - OUT, OUT);
+      el.style.opacity = Math.min(fin, fout);
+    }
+  }
+
+  // 1 hook
+  if (t < 3) {
+    const c = eo(prog(t, 0.05, 1.0));
+    $('s1count').textContent = Math.round(62686937 * c).toLocaleString('en-US');
+    const lift = eo(prog(t, 1.3, 0.2));
+    $('s1count').style.opacity = 1 - lift;
+    $('s1count').style.transform = `translateY(${-lift * 120}px) scale(${1 - lift * .2})`;
+    enter('s1label', t, 0.3, 0.4, 16);
+    $('s1label').style.opacity = Math.min(clamp(prog(t, 0.3, 0.4) * 1.6), 1 - lift);
+    const q = prog(t, 1.5, 0.22);
+    $('s1q').style.opacity = clamp(q * 2);
+    $('s1q').style.transform = `scale(${1.35 - 0.35 * eo(q)})`;
+    const q2 = prog(t, 1.62, 0.22);
+    $('s1q2').style.opacity = clamp(q2 * 2);
+    $('s1q2').style.transform = `scale(${1.25 - 0.25 * eo(q2)})`;
+    $('s1q').style.transform += ` scale(${1 + prog(t, 1.8, 1.2) * 0.03})`;
+  }
+
+  // 2 reveal
+  if (t >= 3 && t < 6) {
+    const sun = eo(prog(t, 3.05, 0.5));
+    $('s2sun').setAttribute('transform', `translate(0 ${(1 - sun) * 12})`);
+    $('s2line1').setAttribute('stroke-dashoffset', 1 - eo(prog(t, 3.0, 0.35)));
+    $('s2line2').setAttribute('stroke-dashoffset', 1 - eo(prog(t, 3.12, 0.35)));
+    $('s2rays').setAttribute('stroke-dashoffset', 1 - eo(prog(t, 3.35, 0.45)));
+    $('s2logo').style.transform = `scale(${1 + prog(t, 3, 3) * 0.04})`;
+    enter('s2title', t, 3.3, 0.4, 40);
+    $('s2title').style.letterSpacing = `${(1 - eo(prog(t, 3.3, 0.6))) * 0.12 + 0.01}em`;
+    enter('s2tag', t, 3.75, 0.35, 20);
+    enter('s2sub', t, 4.2, 0.35, 16);
+  }
+
+  // 3 discover
+  if (t >= 6 && t < 10) {
+    enter('s3cap', t, 6.05, 0.4, 40);
+    enter('s3panel', t, 6.0, 0.45, 60, 0.97);
+    const txt = 'Fintech companies in the United States with 200 to 1000 employees';
+    const n = Math.floor(txt.length * prog(t, 6.3, 1.3));
+    $('s3type').textContent = txt.slice(0, n);
+    $('s3caret').style.opacity = (t < 7.75 && Math.floor(t * 4) % 2 === 0) || (n < txt.length) ? 1 : 0;
+    const press = prog(t, 7.75, 0.18);
+    $('s3btn').style.transform = `scale(${1 - Math.sin(press * Math.PI) * 0.06})`;
+    $('s3btn').style.background = press > 0 && press < 1 ? '#ffcf3a' : '';
+    ['s3c0', 's3c1', 's3c2'].forEach((id, i) => enter(id, t, 8.0 + i * 0.12, 0.3, 12, 0.85, true));
+    ['s3r0', 's3r1', 's3r2'].forEach((id, i) => enter(id, t, 8.4 + i * 0.14, 0.35, 24));
+    [92, 84, 77].forEach((v, i) => $('s3b' + i).style.width = `${v * eo(prog(t, 8.6 + i * 0.14, 0.6))}%`);
+  }
+
+  // 4 buyers
+  if (t >= 10 && t < 14) {
+    enter('s4cap', t, 10.05, 0.4, 40);
+    enter('s4panel', t, 10.0, 0.45, 60, 0.97);
+    enter('s4sig', t, 10.3, 0.35, 16, 0.96, true);
+    ['s4b0', 's4b1', 's4b2'].forEach((id, i) => enter(id, t, 10.7 + i * 0.14, 0.35, 20));
+    $('s4link').setAttribute('stroke-dashoffset', 1 - eo(prog(t, 11.25, 0.4)));
+    const hi = eo(prog(t, 11.45, 0.3));
+    $('s4b0').style.borderColor = `rgba(255,207,58,${0.09 + hi * 0.6})`;
+    $('s4b0').style.boxShadow = `0 0 ${hi * 40}px -10px rgba(255,207,58,${hi * 0.6})`;
+    enter('s4why', t, 11.55, 0.4, 20);
+    const press = prog(t, 13.3, 0.2);
+    $('s4btn').style.transform = `scale(${1 - Math.sin(press * Math.PI) * 0.06})`;
+    $('s4btn').style.background = press > 0 && press < 1 ? '#ffcf3a' : '';
+  }
+
+  // 5 workspace
+  if (t >= 14 && t < 17.5) {
+    enter('s5cap', t, 14.0, 0.4, 30);
+    for (let i = 0; i < 5; i++) {
+      enter('s5k' + i, t, 14.25 + i * 0.25, 0.35, 40);
+      const lit = eo(prog(t, 14.25 + i * 0.25, 0.3));
+      $('s5k' + i).style.borderColor = `rgba(255,207,58,${0.09 + lit * 0.35})`;
+    }
+    enter('s5foot', t, 15.6, 0.35, 20);
+  }
+
+  // 6 outro
+  if (t >= 17.5) {
+    enter('s6logo', t, 17.5, 0.45, 30, 0.8, true);
+    enter('s6title', t, 17.65, 0.4, 30);
+    enter('s6tag', t, 17.9, 0.35, 16);
+    enter('s6foot', t, 18.2, 0.35, 12);
+  }
+}
+window.render = render;
+window.ready = document.fonts.ready.then(() => document.fonts.load('100px "Bebas Neue"')).then(() => true);
+render(0);
+</script>
+</body>
+</html>

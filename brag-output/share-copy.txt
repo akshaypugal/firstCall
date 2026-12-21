@@ -1,0 +1,1 @@
+62,686,937 people in SMARTe's US data, and one question every morning: who do you call first? First Call finds the account, reads the buying signal, picks the buyer and tells you why they care, then drafts the first message. 21 screens from plan to proof, built by Team 2 at the SMARTe AI Hackathon.

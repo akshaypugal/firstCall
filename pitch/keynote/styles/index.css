@@ -1,0 +1,77 @@
+@import '@fontsource/bebas-neue/400.css';
+@import '@fontsource/inter/400.css';
+@import '@fontsource/inter/500.css';
+@import '@fontsource/inter/600.css';
+@import '@fontsource/inter/700.css';
+@import '@fontsource/inter/800.css';
+
+/* Keynote stage: near-black, one idea per slide, First Call's gold and scarlet as the accent */
+:root {
+  --stage: #050203;
+  --cream: #f5efd6;
+  --grey: #8e8a80;
+  --grey2: #5c5852;
+  --gold: #ffcf3a;
+  --scarlet: #ff4d3d;
+  --teal: #8fd3c8;
+  --card: #120a0a;
+  --hair: rgba(245, 239, 214, 0.1);
+}
+
+.slidev-layout {
+  background: var(--stage) !important;
+  color: var(--cream);
+  font-family: Inter, system-ui, sans-serif;
+  padding: 2.2rem 3rem !important;
+  -webkit-font-smoothing: antialiased;
+}
+.slidev-layout h1 + p { opacity: 1 !important; }
+
+.stage { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.glow::before {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(45% 55% at 50% 60%, rgba(255, 77, 61, 0.16), transparent 70%);
+}
+
+.hl { font-weight: 700; letter-spacing: -0.035em; line-height: 1.02; color: var(--cream); }
+.hl-xxl { font-size: 5.6rem; }
+.hl-xl { font-size: 4.2rem; }
+.hl-l { font-size: 3.1rem; }
+.hl-m { font-size: 2.2rem; }
+.sub { font-size: 1.25rem; font-weight: 500; color: var(--grey); letter-spacing: -0.01em; line-height: 1.35; }
+.eyebrow { font-size: 0.8rem; font-weight: 600; color: var(--grey); letter-spacing: 0.02em; }
+.grey { color: var(--grey); }
+.grey2 { color: var(--grey2); }
+.gold { color: var(--gold); }
+.red { color: var(--scarlet); }
+
+.grad { background: linear-gradient(92deg, #ffe08a 0%, #ffcf3a 35%, #ff7a45 70%, #ff4d3d 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.grad-cool { background: linear-gradient(92deg, #f5efd6, #8fd3c8); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+.wordmark { font-family: 'Bebas Neue', Impact, sans-serif; font-weight: 400; letter-spacing: 0.01em; line-height: 0.85; color: var(--cream); }
+
+.card { background: var(--card); border: 1px solid var(--hair); border-radius: 22px; }
+.pill { display: inline-block; border-radius: 999px; padding: 0.18rem 0.7rem; font-size: 0.7rem; font-weight: 600; border: 1px solid var(--hair); color: var(--grey); }
+.pill.gold { color: var(--gold); border-color: rgba(255, 207, 58, 0.45); }
+.pill.red { color: var(--scarlet); border-color: rgba(255, 77, 61, 0.5); }
+.pill.teal { color: var(--teal); border-color: rgba(143, 211, 200, 0.45); }
+
+/* Product shot in a window frame with a soft glow under it */
+.window { position: relative; border-radius: 14px; overflow: hidden; border: 1px solid rgba(245, 239, 214, 0.14); box-shadow: 0 40px 120px -30px rgba(255, 77, 61, 0.45), 0 0 0 1px rgba(0,0,0,.6); background: #0d0606; }
+.window .bar { height: 22px; display: flex; align-items: center; gap: 6px; padding: 0 10px; background: #1a0f0f; border-bottom: 1px solid rgba(245, 239, 214, 0.08); }
+.window .bar i { width: 8px; height: 8px; border-radius: 999px; background: #3a2c2a; display: inline-block; }
+.window .bar span { margin-left: 10px; font-size: 0.55rem; color: var(--grey2); }
+.window img { display: block; width: 100%; }
+
+.num { font-weight: 800; letter-spacing: -0.04em; line-height: 0.95; }
+.caption { font-size: 0.7rem; color: var(--grey); }
+
+/* Feature wall: keynote palette and type only (Inter 700, tight tracking; gradient, cream, grey) */
+.wall { width: 100%; max-width: 880px; display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; column-gap: 1.4rem; row-gap: 0.5rem; line-height: 1.1; }
+.wall span { font-weight: 700; letter-spacing: -0.035em; white-space: nowrap; color: var(--cream); }
+.wall .fz-xl, .wall .fz-lg { background: linear-gradient(92deg, #ffe08a 0%, #ffcf3a 35%, #ff7a45 70%, #ff4d3d 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.wall .fz-xl { font-size: 2.5rem; }
+.wall .fz-lg { font-size: 1.8rem; }
+.wall .fz-md { font-size: 1.32rem; color: var(--cream); }
+.wall .fz-sm { font-size: 1.02rem; color: var(--grey); }
+.wall .fz-xs { font-size: 0.84rem; color: var(--grey2); }

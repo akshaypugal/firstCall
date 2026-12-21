@@ -1,0 +1,107 @@
+@import '@fontsource/bebas-neue/400.css';
+@import '@fontsource/inter/400.css';
+@import '@fontsource/inter/500.css';
+@import '@fontsource/inter/600.css';
+
+/* First Call editorial palette, taken from the app's tailwind config */
+:root {
+  --ink: #0d0303;
+  --panel: #1f090b;
+  --cream: #f5efd6;
+  --dim: rgba(245, 239, 214, 0.78);
+  --mute: rgba(245, 239, 214, 0.55);
+  --gold: #ffcf3a;
+  --scarlet: #ff4d3d;
+  --line: rgba(245, 239, 214, 0.12);
+}
+
+.slidev-layout {
+  background:
+    radial-gradient(60% 70% at 85% 0%, rgba(140, 20, 24, 0.45), transparent 70%),
+    radial-gradient(50% 60% at 0% 100%, rgba(255, 77, 61, 0.14), transparent 70%),
+    var(--ink) !important;
+  color: var(--cream);
+  font-family: Inter, system-ui, sans-serif;
+  padding: 2.4rem 3rem !important;
+}
+
+.slidev-layout h1,
+.slidev-layout h2,
+.display {
+  font-family: 'Bebas Neue', Impact, sans-serif;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  line-height: 0.9;
+  color: var(--cream);
+  text-transform: uppercase;
+}
+.slidev-layout h1 { font-size: 3.4rem; margin-bottom: 0.6rem; }
+.slidev-layout h2 { font-size: 1.7rem; margin: 0; }
+
+.kicker {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+.gold { color: var(--gold); }
+.red { color: var(--scarlet); }
+.dim { color: var(--dim); }
+.mute { color: var(--mute); }
+
+.panel {
+  background: rgba(31, 9, 11, 0.78);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.chip {
+  display: inline-block;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 0.1rem 0.55rem;
+  font-size: 0.62rem;
+  color: var(--dim);
+}
+.chip.gold { border-color: rgba(255, 207, 58, 0.5); color: var(--gold); }
+.chip.red { border-color: rgba(255, 77, 61, 0.55); color: var(--scarlet); }
+.num {
+  font-family: 'Bebas Neue', Impact, sans-serif;
+  color: var(--gold);
+  line-height: 0.85;
+}
+.foot {
+  position: absolute;
+  left: 3rem;
+  right: 3rem;
+  bottom: 1.3rem;
+  font-size: 0.62rem;
+  color: var(--mute);
+  display: flex;
+  justify-content: space-between;
+}
+
+table { font-size: 0.95rem; }
+th { color: var(--gold); font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.72rem; }
+th, td { border-bottom: 1px solid var(--line) !important; padding: 0.7rem 0.8rem !important; text-align: left; }
+code { background: rgba(255, 207, 58, 0.1) !important; color: var(--gold) !important; padding: 0.05rem 0.3rem; border-radius: 4px; font-size: 0.66rem; }
+.panel code { display: inline-block; margin-top: 0.35rem; }
+.slidev-layout h1 + p { opacity: 1 !important; }
+
+/* Last slide: Apple-style feature wall */
+.wall { width: 100%; max-width: 860px; display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; column-gap: 1.3rem; row-gap: 0.45rem; line-height: 1.1; }
+.wall span { font-weight: 600; letter-spacing: -0.015em; white-space: nowrap; }
+.wall .fz-xl { font-size: 2.6rem; font-weight: 700; }
+.wall .fz-lg { font-size: 1.85rem; }
+.wall .fz-md { font-size: 1.35rem; }
+.wall .fz-sm { font-size: 1.02rem; font-weight: 500; }
+.wall .fz-xs { font-size: 0.82rem; font-weight: 500; opacity: 0.8; }
+.wall .s-plan, .legend .s-plan { color: #ffcf3a; }
+.wall .s-target, .legend .s-target { color: #ff4d3d; }
+.wall .s-engage, .legend .s-engage { color: #f5efd6; }
+.wall .s-execute, .legend .s-execute { color: #8fd3c8; }
+.wall .s-measure, .legend .s-measure { color: #f7a8b8; }
+.wall .fz-xl.s-plan { background: linear-gradient(90deg, #ffcf3a, #ffe9a3); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.wall .fz-xl.s-engage { background: linear-gradient(90deg, #f5efd6, #ffcf3a); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.legend { display: flex; gap: 1.4rem; font-size: 0.66rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--mute); }
+.legend i { display: inline-block; width: 0.55rem; height: 0.55rem; border-radius: 999px; background: currentColor; margin-right: 0.4rem; vertical-align: middle; }
